@@ -27,6 +27,12 @@ internal readonly record struct ExactNumber(BigInteger Digits, int Places)
     /// <summary><paramref name="number"/>; <see langword="null"/> when it is larger than any integer data type can hold by far.</summary>
     public static ExactNumber? Of(BigInteger number) => BigInteger.Abs(number) <= Largest ? new ExactNumber(number, 0) : null;
 
+    /// <summary>Exactly what a REAL32 or REAL64 has, with all its places; <see langword="null"/> for infinity and what is no number.</summary>
+    public static ExactNumber? Of(double number)
+        => !double.IsFinite(number) ? null
+            : double.IsInteger(number) ? new ExactNumber(new BigInteger(number), 0)
+            : Parse(number.ToString("E766", CultureInfo.InvariantCulture)); // no REAL64 has more digits
+
     /// <summary>Reads a real number as a device description has it, such as <c>-1.5e-3</c>; <see langword="null"/> when it is none.</summary>
     public static ExactNumber? Parse(string value)
     {

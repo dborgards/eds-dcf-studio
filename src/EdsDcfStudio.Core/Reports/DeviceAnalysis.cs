@@ -27,6 +27,8 @@ public sealed record Assignment(ushort Index, byte? SubIndex, string Service, st
 public sealed record PdoUsage(Pdo Pdo, Assessment Status, int Findings)
 {
     public string Name => (Pdo.Direction == PdoDirection.Transmit ? "TPDO" : "RPDO") + Pdo.Number.ToString(CultureInfo.InvariantCulture);
+    /// <summary>The status in words. That the PDO is switched off does not hide that its mapping is invalid, nor the other way round.</summary>
+    internal string StatusText => Status == Assessment.Invalid && Pdo.CobId?.IsSwitchedOff == true ? "Invalid, switched off" : Status.ToString();
     public int Remaining => Pdo.FrameBits - Pdo.UsedBits;
     public double Percent => 100d * Pdo.UsedBits / Pdo.FrameBits;
     public ushort Index => Pdo.HasMapping ? Pdo.MappingIndex : Pdo.CommunicationIndex;
@@ -96,12 +98,7 @@ public sealed class DeviceAnalysis
 
     private static Assessment MappingStatus(Pdo pdo)
     {
-        if (pdo.State == PdoMappingState.Invalid || pdo.UsedBits > Pdo.FrameBits)
-        {
-            return Assessment.Invalid;
-        }
-
-        if (pdo.State == PdoMappingState.Mapped && pdo.Entries.Count(e => e.IsActive && e.Target is not null) != pdo.MappedCount)
+        if (pdo.State == PdoMappingState.Invalid || (pdo.State == PdoMappingState.Mapped && !PdoLayout.HasFrame(pdo)))
         {
             return Assessment.Invalid;
         }

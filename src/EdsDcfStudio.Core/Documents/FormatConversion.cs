@@ -109,6 +109,12 @@ public static class FormatConversion
                 losses.Insert(0, new ConversionLoss(ConversionLossKind.Dropped, ConversionLoss.CommentsPlace, Before: comments.ToString(CultureInfo.InvariantCulture)));
             }
 
+            // The other format cannot leave the node-ID out, so the 1 the reader took is written. The report says so.
+            if (source.Configuration is { } node && StatedNodeId.IsAssumed(node.DeviceCommissioning))
+            {
+                losses.Add(new ConversionLoss(ConversionLossKind.Added, "[DeviceComissioning]", "NodeID", After: node.DeviceCommissioning.NodeId.ToString(CultureInfo.InvariantCulture)));
+            }
+
             return new ConvertedModel(dataSheet, configuration, losses);
         }
         catch (Exception ex) when (ex is WriteException or ModelValidationException or EdsParseException or XmlException or FormatException)

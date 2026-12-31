@@ -110,7 +110,7 @@ public static class SrdoMapping
 
         CanOpenObject parameter = Parameter(document, srdo)!;
         int used = 2 * srdo.Pairs.Count, slots = PdoMapping.Slots(parameter).Count;
-        return Enumerable.Range(used + 1, 2).Where(entry => entry > slots).All(entry => PdoMapping.CanTakeEntry(document, parameter, entry))
+        return PdoMapping.AllowsCount(parameter, used + 2) && Enumerable.Range(used + 1, 2).Where(entry => entry > slots).All(entry => PdoMapping.CanTakeEntry(document, parameter, entry))
             ? SrdoMappingRefusal.None
             : SrdoMappingRefusal.NoEntryLeft;
     }

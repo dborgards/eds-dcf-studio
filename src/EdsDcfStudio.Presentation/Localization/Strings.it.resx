@@ -3245,7 +3245,16 @@ Salvarle con un altro nome per avere entrambe le versioni.</value>
     <value>Scrive la firma calcolata in 0x13FF. Controlla prima i parametri: con la firma li confermi.</value>
   </data>
   <data name="Migrate_Recalculated" xml:space="preserve">
-    <value>Firma ricalcolata</value>
+    <value>Firma da ricalcolare</value>
+  </data>
+  <data name="Migrate_ConfirmationDropped" xml:space="preserve">
+    <value>Conferma non ripresa</value>
+  </data>
+  <data name="Migrate_SignaturesLeft" xml:space="preserve">
+    <value>Queste firme non possono essere calcolate: {0}.</value>
+  </data>
+  <data name="Status_SignaturesToCheck" xml:space="preserve">
+    <value>La firma in 0x13FF non corrisponde ai parametri di questo nodo o non può essere calcolata; controllala: {0}.</value>
   </data>
   <data name="Target_Title" xml:space="preserve">
     <value>Compatibilità della destinazione</value>

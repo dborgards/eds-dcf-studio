@@ -26,6 +26,8 @@ What all of them have in common:
 - The **time** is UTC, ISO 8601 (`2026-12-21T09:30:15Z`). The writers take it from the report
   model, they do not read the clock, so a report is reproducible.
 - A report is never written over an open device description.
+- Text that is typed but not applied yet is applied before the export. When it is invalid, nothing is exported and the
+  field says why.
 
 The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFinding` are the model,
 `ReportFormats.Render(report, format)` picks the writer of a text format.
@@ -350,13 +352,13 @@ Markdown or PDF**, with the rules of the comparison reports. The model is `Migra
   a missing old EDS or a bit rate the new version does not support.
 - *Result* counts the parameters for each outcome. The tables after it hold the decisions with their
   reason and what was decided, what a rule changed with its note, the signatures of SRDOs that are
-  calculated anew, the values that are lost, the new
+  calculated anew and those that cannot be, with the parameters without a usable value, the values that are lost, the new
   parameters, and what was taken over.
 - Unlike the comparison report it does **not** follow the filter: it is the record of the whole step. A
   report that is written before everything is decided says *open* for what is missing.
 - For several configurations ([ADR 0043](decisions/0043-migration-of-several-configurations.md)) there is an
   overview, `MigrationBatchReport`, in the same formats: one row for each file with its node-ID, its state
-  and the sums, then the notes, the decisions and the lost values of all of them.
+  and the sums, then the notes, the decisions, the signatures that cannot be calculated and the lost values of all of them.
 
 ## PDO tables
 

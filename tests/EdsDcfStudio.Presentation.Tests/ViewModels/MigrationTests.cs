@@ -646,4 +646,30 @@ public sealed class MigrationTests : IDisposable
     [InlineData("1x", false)]
     public void A_number_that_would_be_rounded_is_none_for_a_rule(string text, bool expected)
         => MigrationRuleFormViewModel.TryNumber(text, out _).Should().Be(expected);
+
+    // A new file whose signature is not the one of its parameters, and a confirmation that is about the old ones.
+    [Fact]
+    public async Task A_signature_that_cannot_be_calculated_and_a_dropped_confirmation_are_told()
+    {
+        Take("safety-encoder.eds");
+        await _harness.Main.OpenFileAsync(Take("safety-encoder.dcf", t => t.Replace("[13FE]", "[13FE]\nParameterValue=0xA5", StringComparison.Ordinal)));
+        _harness.Main.MigrateDcfCommand.Execute(null);
+        await ChooseAsync(Migration.NewSheet, Take("safety-encoder.eds", WithoutCycleTime, Path.Join(_files.Directory, "new")));
+
+        Row("0x13FE").OutcomeText.Should().Be("Confirmation not taken over");
+        Migration.ShowLost = false;
+        Migration.Rows.Should().NotContain(r => r.Address == "0x13FE:00");
+
+        Migration.SelectedRows = [.. Migration.Rows];
+        Migration.TakeDefaultCommand.Execute(null);
+        await Migration.Running;
+        Migration.SummaryText.Should().Be("Everything is decided. The new file can be created. These signatures cannot be calculated: 0x13FF:01 (0x1301:02).");
+        Migration.CreateCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    internal static string WithoutCycleTime(string text)
+    {
+        int at = text.IndexOf("DefaultValue=", text.IndexOf("[1301sub2]", StringComparison.OrdinalIgnoreCase), StringComparison.Ordinal);
+        return text.Remove(at, text.IndexOf('\n', at) + 1 - at);
+    }
 }

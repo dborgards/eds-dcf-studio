@@ -3245,7 +3245,16 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
     <value>Schreibt die berechnete Prüfsumme in 0x13FF. Prüfe vorher die Parameter: Mit der Prüfsumme bestätigst du sie.</value>
   </data>
   <data name="Migrate_Recalculated" xml:space="preserve">
-    <value>Prüfsumme neu berechnet</value>
+    <value>Prüfsumme wird neu berechnet</value>
+  </data>
+  <data name="Migrate_ConfirmationDropped" xml:space="preserve">
+    <value>Bestätigung nicht übernommen</value>
+  </data>
+  <data name="Migrate_SignaturesLeft" xml:space="preserve">
+    <value>Diese Prüfsummen lassen sich nicht berechnen: {0}.</value>
+  </data>
+  <data name="Status_SignaturesToCheck" xml:space="preserve">
+    <value>Die Prüfsumme in 0x13FF passt nicht zu den Parametern dieses Knotens oder lässt sich nicht berechnen. Bitte prüfe sie: {0}.</value>
   </data>
   <data name="Target_Title" xml:space="preserve">
     <value>Zielkompatibilität</value>

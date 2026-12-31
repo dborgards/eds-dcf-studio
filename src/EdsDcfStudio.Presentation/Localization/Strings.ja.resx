@@ -3245,7 +3245,16 @@
     <value>計算した署名を 0x13FF に書き込みます。署名はパラメータの確認を意味するため、先にパラメータを確認してください。</value>
   </data>
   <data name="Migrate_Recalculated" xml:space="preserve">
-    <value>署名を再計算</value>
+    <value>署名を再計算予定</value>
+  </data>
+  <data name="Migrate_ConfirmationDropped" xml:space="preserve">
+    <value>確認は引き継がない</value>
+  </data>
+  <data name="Migrate_SignaturesLeft" xml:space="preserve">
+    <value>次の署名は計算できません: {0}。</value>
+  </data>
+  <data name="Status_SignaturesToCheck" xml:space="preserve">
+    <value>0x13FF の署名がこのノードのパラメータと一致しないか、計算できません。確認してください: {0}。</value>
   </data>
   <data name="Target_Title" xml:space="preserve">
     <value>対象との互換性</value>

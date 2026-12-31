@@ -3245,7 +3245,16 @@ Enregistrez-les sous un autre nom pour disposer des deux versions.</value>
     <value>Écrit la signature calculée dans 0x13FF. Vérifiez d’abord les paramètres : la signature les confirme.</value>
   </data>
   <data name="Migrate_Recalculated" xml:space="preserve">
-    <value>Signature recalculée</value>
+    <value>Signature à recalculer</value>
+  </data>
+  <data name="Migrate_ConfirmationDropped" xml:space="preserve">
+    <value>Confirmation non reprise</value>
+  </data>
+  <data name="Migrate_SignaturesLeft" xml:space="preserve">
+    <value>Ces signatures ne peuvent pas être calculées : {0}.</value>
+  </data>
+  <data name="Status_SignaturesToCheck" xml:space="preserve">
+    <value>La signature dans 0x13FF ne correspond pas aux paramètres de ce nœud ou ne peut pas être calculée ; vérifiez-la : {0}.</value>
   </data>
   <data name="Target_Title" xml:space="preserve">
     <value>Compatibilité de la cible</value>

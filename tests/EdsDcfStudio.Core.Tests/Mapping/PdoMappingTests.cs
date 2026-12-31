@@ -400,4 +400,22 @@ public sealed class PdoMappingTests
 
         PdoMapping.WhyNot(document, Pdo(document, PdoDirection.Receive, 1), 0x2000, 0).Should().Be(PdoMappingRefusal.NoEntryLeft);
     }
+
+    // Entries that are not in use are no room when the device takes only as many as sub-index 0 may say.
+    [Fact]
+    public void The_limit_of_the_count_holds_for_entries_that_are_there_already()
+    {
+        DeviceDocument document = DeviceDocument.ForNewDataSheet("drive.eds", CanOpenFile.Eds.ReadFile(TestFiles.PathOf("pdo-drive.eds")));
+        CanOpenObject parameter = document.ObjectDictionary.Objects[0x1A00];
+        parameter.SubObjects[0].DefaultValue = "1";
+        parameter.SubObjects[0].HighLimit = "0x01";
+        Pdo pdo = PdoReader.Read(document).Single(p => p.CommunicationIndex == 0x1800);
+
+        PdoMapping.WhyNot(document, pdo, 0x6064, 0).Should().Be(PdoMappingRefusal.NoEntryLeft);
+
+        parameter.SubObjects[0].HighLimit = "2";
+        PdoMapping.WhyNot(document, pdo, 0x6064, 0).Should().Be(PdoMappingRefusal.None);
+        PdoMapping.Add(document, pdo, 0x6064, 0).Apply();
+        parameter.SubObjects[0].DefaultValue.Should().Be("2");
+    }
 }

@@ -3245,7 +3245,16 @@
     <value>将计算出的签名写入 0x13FF。请先检查参数：写入签名即表示确认这些参数。</value>
   </data>
   <data name="Migrate_Recalculated" xml:space="preserve">
-    <value>重新计算签名</value>
+    <value>将重新计算签名</value>
+  </data>
+  <data name="Migrate_ConfirmationDropped" xml:space="preserve">
+    <value>确认未沿用</value>
+  </data>
+  <data name="Migrate_SignaturesLeft" xml:space="preserve">
+    <value>无法计算以下签名：{0}。</value>
+  </data>
+  <data name="Status_SignaturesToCheck" xml:space="preserve">
+    <value>0x13FF 中的签名与此节点的参数不符或无法计算，请检查：{0}。</value>
   </data>
   <data name="Target_Title" xml:space="preserve">
     <value>目标兼容性</value>

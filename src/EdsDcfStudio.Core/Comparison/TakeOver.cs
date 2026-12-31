@@ -429,7 +429,7 @@ public static class TakeOver
     }
 
     private static string? ValueFor(DeviceDocument target, string? configured, string? defaultValue, ushort? dataType)
-        => target.Commissioning is { } node ? DcfFromEds.ConfiguredValue(configured, defaultValue, dataType, node.NodeId) : null;
+        => target.Configuration is not null ? DcfFromEds.ConfiguredValue(configured, defaultValue, dataType, target.NodeId ?? 0) : null;
 
     private static string? ConfiguredValue(
         string? configured, string? defaultValue, ushort? dataType, DeviceDocument source, DeviceDocument target)

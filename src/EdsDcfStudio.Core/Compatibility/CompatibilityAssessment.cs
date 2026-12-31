@@ -191,14 +191,8 @@ public sealed partial class CompatibilityAssessment
         return values.Length > 0 ? values : [XmlNames.GetValueOrDefault(name, name)];
     }
 
-    // The node a configuration is for; 0 when it is not known. The reader takes 1 where a DCF does not say it; any other number was read or entered.
-    private static byte NodeIdOf(DeviceDocument document)
-        => document.Commissioning is not { NodeId: var nodeId } ? (byte)0
-            : nodeId == 1 && document.Format.IsIni() && document.SourceText is { } text && !StatedNodeId().IsMatch(text) ? (byte)0
-            : nodeId;
-
-    [GeneratedRegex(@"^[ \t]*NodeID[ \t]*=[ \t]*[0-9]", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex StatedNodeId();
+    // The node a configuration is for; 0 when it is not known.
+    private static byte NodeIdOf(DeviceDocument document) => document.NodeId ?? 0;
 
     [GeneratedRegex("(?<rate>[0-9]+) Kbps|Dummy[0-9A-Fa-f]{4}", RegexOptions.CultureInvariant)]
     private static partial Regex EntryInValue();

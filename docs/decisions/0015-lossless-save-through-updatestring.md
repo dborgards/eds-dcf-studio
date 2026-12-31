@@ -57,6 +57,8 @@ of 2026-12-22 below.
 - The round-trip corpus now tests behaviour: every EDS and DCF in it saves unchanged byte for byte,
   and a one-value change alters one line.
 - The application needs the original text for every opened document, as it already keeps it.
+- Some encodings, such as ISO-2022-JP, have several byte sequences for one text. When the text did not change, the bytes of
+  the file are written again and not the text encoded anew. After a change the whole text is encoded.
 - Replacing a file creates a new file: Unix permission bits are copied over; ownership and ACLs
   are not preserved. A symbolic link is followed: the file it points to is replaced, the link stays.
 - Files changed on disk by another program since they were opened are overwritten (the `.bak`

@@ -5,6 +5,7 @@ using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Examples;
 using EdsDcfStudio.Core.Files;
 using EdsDcfStudio.Core.Folders;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Settings;
 using EdsDcfStudio.Core.Templates;
@@ -581,7 +582,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
         string sourceName = source.Title;
 
         Show(document);
-        SetStatus(l => l.Format("Status_DcfCreated", document.FileName, sourceName));
+
+        // The signature of the EDS is mostly that of node-ID 1. One that was right there was calculated for this node.
+        Dictionary<int, string?> before = SrdoReader.Read(source.Document).ToDictionary(s => s.Number, s => s.StoredSignature?.Raw);
+        IReadOnlyList<Srdo> srdos = SrdoReader.Read(document);
+        string written = Titles(srdos.Where(s => s.SignatureState == SrdoSignatureState.Matches && s.StoredSignature!.Raw != before[s.Number]));
+        string open = Titles(srdos.Where(s => s.Direction != SrdoDirection.Off && s.SignatureState is not (SrdoSignatureState.Matches or SrdoSignatureState.Missing)));
+        SetStatus(l => string.Join(' ', new[]
+        {
+            l.Format("Status_DcfCreated", document.FileName, sourceName),
+            written.Length > 0 ? l.Format("Status_SignaturesWritten", written) : string.Empty,
+            open.Length > 0 ? l.Format("Status_SignaturesToCheck", open) : string.Empty,
+        }.Where(t => t.Length > 0)));
+
+        static string Titles(IEnumerable<Srdo> of) => string.Join(", ", of.Select(s => SrdoViewModel.TitleOf(s.Number)));
     }
 
     /// <summary>"Convert to XDD…", naming the counterpart of the document in front.</summary>
@@ -1511,13 +1525,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Writes the findings of the document in front as a report, in the format the chosen file's
     /// extension names (<c>.html</c>, <c>.md</c>, <c>.pdf</c>, <c>.sarif</c>, <c>.json</c>). All findings are
-    /// exported, not only those the problems panel's filter shows. The device description itself
+    /// exported, not only those the problems panel's filter shows. Text that is typed but not applied is applied
+    /// first, and one that is invalid stops the export. The device description itself
     /// is never the target, and a failure is reported in the status line, not thrown.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanWorkOnDocument))]
     private async Task ExportReportAsync()
     {
-        if (ActiveDocument is not { } active
+        if (ActiveDocument is not { } active || !active.CommitEditing()
             || await _filePicker.PickReportLocationAsync(Path.GetFileNameWithoutExtension(active.Title) + "-report", ReportFormats.All) is not { } path)
         {
             return;

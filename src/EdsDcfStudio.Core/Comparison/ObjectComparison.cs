@@ -25,7 +25,7 @@ internal sealed class ObjectComparison
         _xml = xml;
         _mixed = (left.Configuration is null) != (right.Configuration is null);
         _configurationIsLeft = left.Configuration is not null;
-        _nodeId = (left.Commissioning ?? right.Commissioning)?.NodeId is { } id and > 0 ? id : null;
+        _nodeId = (left.Configuration is not null ? left : right).NodeId;
     }
 
     public static IEnumerable<ComparisonEntry> Compare(DeviceDocument left, DeviceDocument right, bool xml)
@@ -258,10 +258,13 @@ internal static class ComparedValue
 
         if (!IsNumber(leftType) || !IsNumber(rightType))
         {
+            // Two literals are compared as they are written, also of types with another precision. A bit
+            // pattern is the number the device has.
             return IsReal(leftType) && IsReal(rightType)
-                && double.TryParse(left, NumberStyles.Float, CultureInfo.InvariantCulture, out double first)
-                && double.TryParse(right, NumberStyles.Float, CultureInfo.InvariantCulture, out double second)
-                && first.Equals(second);
+                && (ValueNotation.IsRealPattern(left) == ValueNotation.IsRealPattern(right) && leftType != rightType
+                    ? ValueNotation.ReadReal(left, ValueNotation.IsRealPattern(left) ? leftType : CanOpenDataType.Real64) is { } first
+                        && ValueNotation.ReadReal(right, ValueNotation.IsRealPattern(right) ? rightType : CanOpenDataType.Real64) is { } second && first.Equals(second)
+                    : ValueNotation.ReadReal(left, leftType) is { } one && ValueNotation.ReadReal(right, rightType) is { } other && one.Equals(other));
         }
 
         if (HasNodeId(left) && HasNodeId(right))

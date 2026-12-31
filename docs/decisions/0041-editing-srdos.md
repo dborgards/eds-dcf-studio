@@ -29,10 +29,16 @@ themselves, `SRDOMapping` and `InvertedSRAD`, could not be changed either.
 4. **A signature the user changes is left alone**, and so is one that can no longer be calculated.
    One that was right for a node-ID (ADR 0040, point 6) is calculated for the same node-ID again.
    A signature written as a formula is kept as it is.
-5. **0x13FE is never written.** Confirming a configuration is done in the device.
+5. **0x13FE is never written.** Confirming a configuration is done in the device. A migration does not
+   take a confirmation over either: it was given for the old parameters. Nor does a DCF get one from the
+   EDS it is made from, whether as a value or as a formula; the default stays as the EDS states it.
 6. **References of SRDOs follow a move**: entries of the mapping and `InvertedSRAD`. In a migration the
    entries follow a rule that moves an object, and a signature that was right in the old configuration is
-   calculated for the new one; one that was wrong is taken over as it is.
+   calculated for the new one; one that was wrong is taken over as it is. A signature only the new
+   version has, and that is right there, is calculated for what was taken over, and so is one that is chosen as the new
+   default. The same holds when a DCF is
+   created from an EDS, whose signatures are mostly those of node-ID 1; the status line names the SRDOs whose
+   signature was calculated and those to check.
 7. **`SRDOMapping`, `InvertedSRAD`, `ObjectLinks` and `ParamRefd` are edited in the details**, each only
    where a save writes it: not in XML, `ParamRefd` in a DCF only, links only where the model holds the
    whole section. The first two are offered for devices with SRDOs, or where the file has them.

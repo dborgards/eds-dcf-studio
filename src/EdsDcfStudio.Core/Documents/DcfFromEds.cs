@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using EdsDcfNet;
 using EdsDcfNet.Models;
+using EdsDcfStudio.Core.Mapping;
 using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Core.Documents;
@@ -157,6 +158,18 @@ public static class DcfFromEds
     {
         foreach (CanOpenObject entry in dcf.ObjectDictionary.Objects.Values)
         {
+            // Nobody confirmed the new configuration, whatever the EDS has there. Its default stays as it states it.
+            if (entry.Index == SrdoSignature.ConfirmationIndex)
+            {
+                entry.ParameterValue = null;
+                foreach (CanOpenSubObject sub in entry.SubObjects.Values)
+                {
+                    sub.ParameterValue = null;
+                }
+
+                continue;
+            }
+
             if (entry.SubObjects.Count == 0)
             {
                 if (Evaluate(entry.ParameterValue, entry.DefaultValue, entry.DataType, nodeId) is { } value)

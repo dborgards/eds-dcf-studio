@@ -294,4 +294,38 @@ public sealed class CommissioningEditingTests : IDisposable
         cobId.ConfiguredRangeText.Should().Contain("386");
         harness.Document.Issues.Should().Contain(i => i.Code == "VAL004" && i.ObjectIndex == 0x1800);
     }
+
+    // The reader takes 1 for a missing node-ID; the file does not say so, and the field does not either.
+    [Theory]
+    [InlineData("1")]
+    [InlineData("7")]
+    public async Task A_missing_node_ID_shows_as_missing_and_any_can_be_entered(string typed)
+    {
+        string path = _files.Copy("sample-node.dcf");
+        string[] lines = await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken);
+        await File.WriteAllLinesAsync(path, lines.Where(l => !l.StartsWith("NodeID=", StringComparison.Ordinal)), TestContext.Current.CancellationToken);
+        var harness = new Harness();
+        await harness.Main.OpenFileAsync(path);
+        CommissioningFieldViewModel field = Field(harness, "NodeID");
+        field.Text.Should().BeNullOrEmpty();
+
+        Type(harness, "NodeID", typed).Commit().Should().BeTrue();
+        field.Text.Should().Be(typed);
+        harness.Main.StatusText.Should().StartWith($"Node-ID changed to {typed}.");
+
+        harness.Document.Undo();
+        field.Text.Should().BeNullOrEmpty();
+        harness.Document.Document.NodeId.Should().BeNull();
+        harness.Main.StatusText.Should().StartWith("Node-ID changed to –.");
+
+        harness.Document.Redo();
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        (await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken)).Should().Contain($"NodeID={typed}");
+
+        // Also what was saved can be taken back.
+        harness.Document.Undo();
+        await harness.Main.SaveCommand.ExecuteAsync(null);
+        (await File.ReadAllLinesAsync(path, TestContext.Current.CancellationToken)).Should().NotContain(l => l.StartsWith("NodeID=1", StringComparison.Ordinal));
+        field.Text.Should().BeNullOrEmpty();
+    }
 }

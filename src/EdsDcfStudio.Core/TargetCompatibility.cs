@@ -149,6 +149,12 @@ public static class TargetCompatibility
             return null;
         }
 
+        // Encoding the text again can give other bytes than the file has.
+        if (document.FileHash is { } hash)
+        {
+            return Convert.ToHexStringLower(hash);
+        }
+
         try
         {
             return Convert.ToHexStringLower(SHA256.HashData(encoding.GetBytes(text)));

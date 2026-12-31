@@ -50,7 +50,7 @@ public sealed class PdoReport(DeviceDocument document, bool hasUnsavedChanges, s
     internal IReadOnlyList<(string Name, string Value)> Facts { get; } =
     [
         ("File", new ComparedDocument(document.FileName, document.FilePath, document.Format, hasUnsavedChanges).Description),
-        .. document.Commissioning is { NodeId: > 0 and var id } ? [("Node-ID", id.ToString(CultureInfo.InvariantCulture))] : Array.Empty<(string, string)>(),
+        .. document.NodeId is { } id ? [("Node-ID", id.ToString(CultureInfo.InvariantCulture))] : Array.Empty<(string, string)>(),
         ("Tool", $"{toolName} {toolVersion}"),
         ("Generated", generatedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)),
     ];

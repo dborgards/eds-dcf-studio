@@ -40,7 +40,7 @@ replacement policy.
 
 JSON schema 1 contains fileName, format, unsaved, sha256, studioVersion,
 generatedAt (UTC), ruleSet, source and rows. SHA-256 covers the saved
-source including its preamble and line endings. New or modified documents
+source, byte for byte as it is on disk, including its preamble and line endings. New or modified documents
 have a null digest. A missing source encoding also leaves the digest null.
 The path of the original file is omitted.
 
