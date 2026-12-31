@@ -14,9 +14,17 @@ if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 
 # The folder has the version in its name, so an upgrade would leave the old one behind.
 Get-ChildItem $toolsDir -Directory -Filter 'EdsDcfStudio-*' | Remove-Item -Recurse -Force
 
+if (-not [Environment]::Is64BitOperatingSystem) {
+  throw 'EdsDcf Studio needs a 64-bit Windows.'
+}
+
+# Chocolatey takes Windows on ARM for a 32-bit system and uses `url` there.
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
   unzipLocation  = $toolsDir
+  url            = "$release/$name.zip"
+  checksum       = $checksum
+  checksumType   = 'sha256'
   url64bit       = "$release/$name.zip"
   checksum64     = $checksum
   checksumType64 = 'sha256'

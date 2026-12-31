@@ -46,6 +46,8 @@ function Test-Start([string] $version) {
   Get-Studio | Stop-Process -Force
   Start-Sleep 2
   if ($product -notlike "$version*") { throw "Version $product runs, expected $version." }
+  $arch = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
+  if ($file -notlike "*-win-$arch*") { throw "$file is not the application for $arch." }
   if (-not (Get-ChildItem (Join-Path (Split-Path $file) 'Manual') -Filter *.pdf)) { throw 'The manual is not beside the application.' }
   return $file
 }
