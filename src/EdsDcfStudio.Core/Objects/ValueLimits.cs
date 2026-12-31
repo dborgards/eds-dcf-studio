@@ -62,6 +62,30 @@ public sealed class ValueLimits
     }
 
     /// <summary>
+    /// Both ends for a value that is transferred in <paramref name="bitLength"/> bits: an integer cannot leave
+    /// what they hold. <see langword="null"/> when no value is left, when a REAL has one limit only, or when
+    /// an end is no number of 28 digits.
+    /// </summary>
+    /// <param name="bitLength">The bits, 1 to 64.</param>
+    internal (decimal Low, decimal High)? EndsIn(int bitLength)
+    {
+        (Number? low, Number? high) = (_low, _high);
+        if (!IsReal(_dataType))
+        {
+            (BigInteger min, BigInteger max) = DataTypeLimits.Bounds(_dataType, Math.Min(CanOpenDataType.TryGetBitLength(_dataType)!.Value, bitLength));
+            (Number lowest, Number highest) = (new Number(min, 0), new Number(max, 0));
+            low = low is { } l && l.CompareTo(lowest) > 0 ? l : lowest;
+            high = high is { } h && h.CompareTo(highest) < 0 ? h : highest;
+        }
+
+        return decimal.TryParse(low?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal from)
+            && decimal.TryParse(high?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal to)
+            && from <= to
+            ? (from, to)
+            : null;
+    }
+
+    /// <summary>
     /// Whether <paramref name="value"/> lies within the limits. <see langword="true"/> also for an
     /// empty value and for one that cannot be evaluated: whether it fits the data type is for
     /// <see cref="ValueInput"/> to say.

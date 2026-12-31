@@ -195,9 +195,11 @@ public sealed class DbcFile
             {
                 (decimal factor, decimal offset, string unit) = Scaling(signal);
 
-                // Little-endian, so the first bit is where the signal starts. Without limits: [0|0].
+                (decimal low, decimal high) = Range(message.Device, signal, factor, offset);
+
+                // Little-endian, so the first bit is where the signal starts.
                 string sign = signal.Kind is PdoValueKind.Signed or PdoValueKind.Real ? "-" : "+";
-                Line($" SG_ {SignalName(message.Device.Document, signal)} : {signal.StartBit}|{signal.BitLength}@1{sign} ({PdoScaling.Write(factor)},{PdoScaling.Write(offset)}) [0|0] \"{Quoted(unit)}\" {string.Join(',', message.ReceiversOf(signal).DefaultIfEmpty(NoNode))}");
+                Line($" SG_ {SignalName(message.Device.Document, signal)} : {signal.StartBit}|{signal.BitLength}@1{sign} ({PdoScaling.Write(factor)},{PdoScaling.Write(offset)}) [{PdoScaling.Write(low)}|{PdoScaling.Write(high)}] \"{Quoted(unit)}\" {string.Join(',', message.ReceiversOf(signal).DefaultIfEmpty(NoNode))}");
             }
         }
 
@@ -282,6 +284,37 @@ public sealed class DbcFile
         catch (OverflowException)
         {
             return (1, 0, string.Empty);
+        }
+    }
+
+    // LowLimit and HighLimit as engineering values, which a DBC file states. Without them, or without one of the
+    // ends: [0|0], which means that there is no range.
+    private static (decimal Low, decimal High) Range(Device device, PdoSignal signal, decimal factor, decimal offset)
+    {
+        if (signal.Kind == PdoValueKind.Bits)
+        {
+            return (0, 0);
+        }
+
+        // It has a data type, so its object is there.
+        CanOpenObject holder = device.Document.ObjectDictionary.Objects[signal.Index];
+        (string? lowLimit, string? highLimit) = holder.SubObjects.TryGetValue(signal.SubIndex, out CanOpenSubObject? sub)
+            ? (sub.LowLimit, sub.HighLimit)
+            : (holder.LowLimit, holder.HighLimit);
+        if (ValueLimits.Of(signal.DataType, lowLimit, highLimit, device.NodeId)?.EndsIn(signal.BitLength) is not { } raw)
+        {
+            return (0, 0);
+        }
+
+        try
+        {
+            decimal low = (raw.Low * factor) + offset;
+            decimal high = (raw.High * factor) + offset;
+            return (Math.Min(low, high), Math.Max(low, high));
+        }
+        catch (OverflowException)
+        {
+            return (0, 0);
         }
     }
 
