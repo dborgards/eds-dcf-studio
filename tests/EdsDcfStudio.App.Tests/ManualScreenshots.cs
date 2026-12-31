@@ -845,6 +845,33 @@ public sealed class ManualScreenshots
                     Save(dialog, scene);
                     dialog.Close(true);
                     await exporting;
+
+                    // An older file of the same drive, made by hand: one PDO is missing, one signal has another type.
+                    string older = File.ReadAllText(Picker.Path)
+                        .Replace("BO_ 517 Sample_Drive_5_RPDO1", "BO_ 1797 Pump_Heartbeat", StringComparison.Ordinal)
+                        .Replace("Statusword_6041_00 : 0|16@1+", "Status : 0|8@1+", StringComparison.Ordinal)
+                        .Replace("Position_actual_value_6064_00 : 16|32@1-", "Position : 16|32@1+", StringComparison.Ordinal)
+                        .Replace("Temperature_2100_00 : 48|16@1- (1,0) [0|0] \"\"", "Temperature : 48|16@1- (0.1,0) [0|0] \"degC\"", StringComparison.Ordinal);
+                    Picker.Path = Path.Join(_tmp, "machine.dbc");
+                    File.WriteAllText(Picker.Path, older);
+                    Task comparing = vm.CompareDbcCommand.ExecuteAsync(null);
+                    Pump();
+                    ConfirmDialog question = w.OwnedWindows.OfType<ConfirmDialog>().Single();
+                    question.FindControl<TextBox>("InputBox")!.Text = "5";
+                    question.Close(true);
+
+                    // The file is read in the background.
+                    for (int i = 0; i < 100 && !w.OwnedWindows.OfType<DbcComparisonDialog>().Any(); i++)
+                    {
+                        await Task.Delay(20);
+                        Pump();
+                    }
+
+                    DbcComparisonDialog result = w.OwnedWindows.OfType<DbcComparisonDialog>().Single();
+                    result.SetRenderScaling(2);
+                    Save(result, "dbccompare");
+                    result.Close();
+                    await comparing;
                 }
 
                 break;

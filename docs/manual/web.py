@@ -29,14 +29,16 @@ SLUGS = {
 PAPER = {
     "de": [("wie auf der nächsten Seite beschrieben", "wie weiter unten beschrieben"),
            ("siehe nächste Seite", "siehe unten"),
+           ("wie auf der vorigen Seite beschrieben", "wie weiter oben beschrieben"),
            ("steht auf den nächsten Seiten", "steht weiter unten"),
            ("Öffnet dieses PDF", "Öffnet das Handbuch als PDF")],
     "en": [("as described on the next page", "as described below"),
            ("see the next page", "see below"),
+           ("as described on the previous page", "as described above"),
            ("The next pages show", "The sections below show"),
            ("Opens this PDF", "Opens the manual as a PDF")],
 }
-LEFTOVER = re.compile(r"nächsten? Seiten?\b|next pages?\b|diese[sm]? PDF|this PDF")
+LEFTOVER = re.compile(r"(?:nächsten?|vorigen?) Seiten?\b|(?:next|previous) pages?\b|diese[sm]? PDF|this PDF")
 
 
 def picture_name(scene, box):

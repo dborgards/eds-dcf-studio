@@ -116,7 +116,7 @@ def start(b, chapter):
         t("Du kennst EdsDcf Studio schon? Die Oberfläche ist aufgeräumt: Alle Ansichten haben jetzt Namen, und eine Suche findet Objekte und Funktionen. Diese Tabelle zeigt, was dazugekommen ist.",
           "You already know EdsDcf Studio? The interface has been tidied up: every view has a name now, and one search finds objects and functions. This table shows what has been added."), "</p>",
         b.table((t("Funktion", "Feature"), t("Wofür", "What for"), t("Mehr dazu", "Read more")),
-            new("24", t("DBC-Datei", "DBC file"), t("PDOs für einen Bus-Analyser schreiben", "write the PDOs of a device or a network for a bus analyser")),
+            new("24", t("DBC-Datei", "DBC file"), t("PDOs für einen Bus-Analyser schreiben und mit einer vorhandenen Datei vergleichen", "write the PDOs for a bus analyser, and compare them with a file you already have")),
             new("16", t("Prüfsummen einer EDS", "Signatures in an EDS"), t("auch ohne feste Node-ID prüfen, mit Vorschau", "check them without a fixed node-ID, with a preview")),
             new("4", t("Leiste mit Ansichten", "Bar of views"), t("Übersicht, PDOs, CAN-IDs, Quelltext und mehr, mit Namen unter den Reitern", "overview, PDOs, CAN-IDs, source and more, by name below the tabs")),
             new("6", t("Eine Suche für alles", "One search for everything"), t("findet auch Funktionen, die gerade nicht gehen, und sagt den Grund", "also finds functions that cannot run right now, and says why")),
@@ -165,8 +165,8 @@ def start(b, chapter):
           "<strong>Windows:</strong> The archive is not signed, so Windows SmartScreen warns. Verify the download first, as described on the next page. Then you can run the application anyway. The version from the Microsoft Store is signed."), "</p><p>",
         t("<strong>Linux:</strong> Ein AppImage machst du nach dem Herunterladen einmal ausführbar, mit <code>chmod +x DATEI</code> oder in den Eigenschaften der Datei.",
           "<strong>Linux:</strong> Make an AppImage executable once after the download, with <code>chmod +x FILE</code> or in the properties of the file."), "</p>",
-        b.note(t("<strong>Aktualisieren:</strong> Der Store erledigt das selbst. Bei allen anderen Downloads ersetzt du das Programm durch die neue Fassung. Deine Einstellungen liegen in einem eigenen Ordner und bleiben erhalten.",
-                 "<strong>Updating:</strong> The Store does it for you. With every other download, replace the application with the new version. Your settings are in a folder of their own and are kept.")))
+        b.note(t(f"<strong>Aktualisieren:</strong> Der Store erledigt das selbst. Bei allen anderen Downloads ersetzt du das Programm durch die neue Fassung. Ob es eine gibt, zeigt {ui('Action_OpenReleases')} im Menü {ui('Menu_Help')}: Der Eintrag öffnet die Download-Seite im Browser. Das Programm selbst greift nie auf das Netz zu. Deine Einstellungen liegen in einem eigenen Ordner und bleiben erhalten.",
+                 f"<strong>Updating:</strong> The Store does it for you. With every other download, replace the application with the new version. {ui('Action_OpenReleases')} in the menu {ui('Menu_Help')} shows whether there is one: it opens the download page in the browser. The application itself never uses the network. Your settings are in a folder of their own and are kept.")))
 
     b.page(f'<h2 style="margin-top:0">{t("Download prüfen", "Verify the download")}</h2><p>',
         t("Neben den Downloads liegt <code>SHA256SUMS.txt</code> mit den Prüfsummen. Im Ordner mit beiden Dateien prüfst du unter Linux so:",
@@ -297,9 +297,9 @@ def read(b, chapter):
         f'<h2>{t("Exportieren und Weiterverwenden", "Export and reuse")}</h2>',
         b.two(b.shot("exportmenu", t("Menü Exportieren", "Menu Export"), box=(835, 94, 405, 340))
               + b.cap(t(f"Alle Berichte und Tabellen der Datei, siehe {b.ref('24')}.", f"All reports and tables of the file, see {b.ref('24')}.")),
-              b.shot("reusemenu", t("Menü Weiterverwenden", "Menu Reuse"), box=(870, 94, 370, 170))
-              + b.cap(t(f"Vergleichen ({b.ref('20')}), DCF erstellen ({b.ref('18')}), neues Gerät ({b.ref('11')}), umwandeln ({b.ref('19')}) und migrieren ({b.ref('22')}).",
-                        f"Compare ({b.ref('20')}), create a DCF ({b.ref('18')}), a new device ({b.ref('11')}), convert ({b.ref('19')}) and migrate ({b.ref('22')})."))
+              b.shot("reusemenu", t("Menü Weiterverwenden", "Menu Reuse"), box=(870, 94, 370, 232))
+              + b.cap(t(f"Vergleichen ({b.ref('20')}, mit einer DBC-Datei {b.ref('24')}), DCF erstellen ({b.ref('18')}), neues Gerät ({b.ref('11')}), umwandeln ({b.ref('19')}) und migrieren ({b.ref('22')}).",
+                        f"Compare ({b.ref('20')}, with a DBC file {b.ref('24')}), create a DCF ({b.ref('18')}), a new device ({b.ref('11')}), convert ({b.ref('19')}) and migrate ({b.ref('22')})."))
               + "<p>" + t("Grau ist, was bei dieser Datei nicht geht. Hier fehlt eine Konfiguration, die sich migrieren ließe.", "What does not work for this file is grey. Here there is no configuration to migrate.") + "</p>"),
         b.note(t(f"<strong>Schneller zum Ziel:</strong> {k('Ctrl', 'K')} öffnet die Suche. Tippe einen Index wie <code>1018</code> oder den Namen einer Funktion.",
                  f"<strong>The fast way:</strong> {k('Ctrl', 'K')} opens the search. Type an index such as <code>1018</code> or the name of a function.")))
@@ -972,8 +972,8 @@ def create(b, chapter):
             (t("Keine gespeichert", "None is stored"), t("Das ist nur ein Hinweis: Die Prüfsumme steht erst mit der Node-ID fest.", "This is only information: the signature is not known before the node-ID is.")),
             (t("Keine Zahl oder nicht vergleichbar", "No number, or not comparable"), t("Der gespeicherte Wert lässt sich nicht prüfen. Sieh ihn dir im Quelltext an.", "The stored value cannot be checked. Look at it in the source.")),
             widths=("32%", "68%")),
-        b.note(t(f"<strong>Für das Gerät am Bus:</strong> Leite aus der EDS eine DCF mit seiner Node-ID ab, siehe {b.ref('18')}. Dort haben die COB-IDs feste Werte, und die Prüfsumme lässt sich genau vergleichen.",
-                 f"<strong>For the device on the bus:</strong> Derive a DCF with its node-ID from the EDS, see {b.ref('18')}. There the COB-IDs have fixed values, and the signature can be compared exactly.")))
+        b.note(t(f"<strong>Für das Gerät am Bus:</strong> Leite aus der EDS eine DCF mit seiner Node-ID ab, siehe {b.ref('18')}. Eine Prüfsumme, die in der EDS passt, berechnet das Programm dabei für diesen Knoten neu. Die Statusleiste nennt die SRDOs, auch die, bei denen du nachsehen musst.",
+                 f"<strong>For the device on the bus:</strong> Derive a DCF with its node-ID from the EDS, see {b.ref('18')}. The application then calculates a signature that matches in the EDS anew for this node. The status bar names the SRDOs, including those you have to look at.")))
 
     chapter("17",
         t("Ein Geräteprofil wie CiA 402 schreibt Objekte vor. Die Profilansicht zeigt, welche davon fehlen, und legt sie auf Wunsch an.",
@@ -1022,8 +1022,8 @@ def use(b, chapter):
         b.table((t("Objekt", "Object"), t("Standardwert in der EDS", "Default value in the EDS"), t("Konfigurierter Wert für Node-ID 5", "Configured value for node-ID 5")),
             ("<code>0x1400:01</code>", "<code>$NODEID+0x200</code>", "<code>0x205</code>"),
             ("<code>0x1800:01</code>", "<code>$NODEID+0x180</code>", "<code>0x185</code>"), widths=("26%", "37%", "37%")), "<p>",
-        t("Änderst du die Node-ID der DCF, rechnet das Programm diese Werte im selben Schritt neu aus. Die Statusleiste sagt, wie viele es waren.",
-          "If you change the node-ID of the DCF, the application recalculates these values in the same step. The status bar says how many there were."), "</p>",
+        t("Änderst du die Node-ID der DCF, rechnet das Programm diese Werte im selben Schritt neu aus. Die Statusleiste sagt, wie viele es waren. Fehlt einer fremden DCF die Node-ID, bleibt das Feld leer und die Formeln haben kein Ergebnis, bis du sie einträgst.",
+          "If you change the node-ID of the DCF, the application recalculates these values in the same step. The status bar says how many there were. If a DCF from elsewhere has no node-ID, the field is empty and the formulas have no result until you enter one."), "</p>",
         f'<h2>{t("Mehrere gleiche Geräte", "Several identical devices")}</h2><p>',
         t(f"Erstelle für jeden Knoten eine eigene DCF aus derselben EDS. Mit dem Vergleich in {b.ref('20')} siehst du danach, worin sich zwei Knoten unterscheiden.",
           f"Create a DCF of its own for every node from the same EDS. The comparison in {b.ref('20')} then shows how two nodes differ."), "</p>",
@@ -1166,7 +1166,7 @@ def use(b, chapter):
         b.table((t("Zustand", "State"), t("Die Frage dahinter", "The question behind it")),
             (ui("Migrate_DefaultChanged")[1:-1], t("Dein Wert ist der alte Standardwert. War er Absicht, oder soll der neue gelten?", "Your value is the old default. Was it chosen, or should the new one apply?")),
             (ui("Migrate_OutOfRange")[1:-1], t("Die neue Version lässt den Wert nicht mehr zu.", "The new version no longer allows the value.")),
-            (ui("Migrate_DataTypeChanged")[1:-1], t("Passt der alte Wert noch zum neuen Datentyp?", "Does the old value still fit the new data type?")),
+            (ui("Migrate_DataTypeChanged")[1:-1], t("Passt der alte Wert noch zum neuen Datentyp? Gefragt wirst du auch, wenn eine Kommazahl dabei ungenauer würde.", "Does the old value still fit the new data type? You are also asked if a real number would lose accuracy.")),
             (ui("Migrate_MappingBroken")[1:-1], t("Ein gemapptes Objekt gibt es nicht mehr. Die Einträge eines Mappings behältst oder ersetzt du gemeinsam. Hat die neue Version für sie keinen Platz, geht nur Ersetzen.", "A mapped object is gone. You keep or replace the entries of a mapping together. If the new version has no place for them, you can only replace them.")),
             widths=("32%", "68%")),
         f'<h2>{t("Regeln für das, was keine Datei verrät", "Rules for what no file can tell")}</h2><p>',
@@ -1183,8 +1183,10 @@ def use(b, chapter):
         b.bullets(
             t(f"{ui('Migrate_ShareDecisions')} beantwortet dieselbe Frage auch bei den anderen, aber nur, wo der Parameter dieselben Werte hat.", f"{ui('Migrate_ShareDecisions')} answers the same question for the others too, but only where the parameter has the same values."),
             t(f"{ui('Migrate_CreateBatch')} schreibt jede fertige Datei mit <code>-migrated</code> im Namen neben die alte. Vorhandene Dateien ersetzt das Programm nicht.", f"{ui('Migrate_CreateBatch')} writes each finished file beside the old one, with <code>-migrated</code> in its name. The application does not replace existing files.")),
-        b.note(t("<strong>XDC mit XDD, DCF mit EDS:</strong> Die Formate lassen sich hier nicht mischen. Prüfe die neue Konfiguration am Gerät, bevor du sie einsetzt. Die Migration vergleicht Dateien und weiß nicht, ob die Maschine damit richtig läuft.",
-                 "<strong>XDC with XDD, DCF with EDS:</strong> The formats cannot be mixed here. Test the new configuration with the device before you use it. The migration compares files and cannot tell whether the machine runs properly with it.")))
+        "<p>" + t("<strong>Bei SRDOs</strong> berechnet das Programm die Prüfsummen in <code>0x13FF</code> für die neue Datei. Geht das nicht, nennt es sie. Die Bestätigung in <code>0x13FE</code> galt den alten Parametern und wird nie übernommen.",
+                  "<strong>With SRDOs</strong> the application calculates the signatures in <code>0x13FF</code> for the new file. It names those it cannot calculate. The confirmation in <code>0x13FE</code> was given for the old parameters and is never taken over.") + "</p>",
+        b.note(t("<strong>XDC mit XDD, DCF mit EDS:</strong> Die Formate lassen sich hier nicht mischen. Eine Konfiguration ohne Node-ID lässt sich nicht migrieren, trage sie vorher ein. Prüfe die neue Konfiguration am Gerät, bevor du sie einsetzt. Die Migration vergleicht Dateien und weiß nicht, ob die Maschine damit richtig läuft.",
+                 "<strong>XDC with XDD, DCF with EDS:</strong> The formats cannot be mixed here. A configuration without a node-ID cannot be migrated, so enter it first. Test the new configuration with the device before you use it. The migration compares files and cannot tell whether the machine runs properly with it.")))
 
     chapter("23",
         t("Nicht jedes Werkzeug liest jede EDS oder DCF gleich. Die Zielkompatibilität sammelt, was über den Import bekannt ist, und zeigt Stellen deiner Datei, die Ärger machen können.",
@@ -1291,6 +1293,7 @@ def use(b, chapter):
         b.bullets(
             t("<strong>Jedes benutzte PDO</strong> ist eine Nachricht. Ihr Name enthält Gerät, Node-ID und PDO.", "<strong>Every PDO in use</strong> is a message. Its name has the device, the node-ID and the PDO."),
             t("<strong>Jedes gemappte Objekt</strong> ist ein Signal mit Datentyp. Index und Subindex stehen am Ende des Namens. Faktor, Offset und Einheit kommen dazu, wenn die Datei sie nennt.", "<strong>Every mapped object</strong> is a signal with its data type. Index and sub-index end the name. Factor, offset and unit are added if the file states them."),
+            t("<strong>Der Wertebereich</strong> in eckigen Klammern kommt aus <code>LowLimit</code> und <code>HighLimit</code>. <code>[0|0]</code> heißt: nicht angegeben. Nennt die Datei bei einer Ganzzahl nur eine Grenze, ist die andere das Ende des Datentyps.", "<strong>The value range</strong> in square brackets comes from <code>LowLimit</code> and <code>HighLimit</code>. <code>[0|0]</code> means: not stated. If the file states only one limit of an integer, the other one is the end of the data type."),
             t("<strong>Weggelassen</strong> sind abgeschaltete PDOs und solche ohne CAN-ID oder vollständiges Mapping. Der Kommentar in der Datei nennt sie mit dem Grund.", "<strong>Left out</strong> are PDOs that are switched off, or that have no CAN-ID or no complete mapping. The comment in the file names them with the reason."),
             t("<strong>Nicht enthalten</strong> sind SDO, EMCY, SRDO und Multiplex-PDOs.", "<strong>Not included</strong> are SDO, EMCY, SRDO and multiplexed PDOs.")),
         f'<h2>{t("Ein ganzes Netz exportieren", "Export a whole network")}</h2><p>',
@@ -1300,6 +1303,27 @@ def use(b, chapter):
           "If two devices have the same node-ID or send with the same CAN-ID, the first one counts. So solve such conflicts first. No file is written if a DCF and an XDC of one device contradict each other, or if a file has changed its node-ID, CAN-IDs or mapping since the validation."), "</p>",
         b.note(t("<strong>Nimm am besten die DCF der Maschine.</strong> In einer EDS sind oft PDOs abgeschaltet, die an der Maschine benutzt werden.",
                  "<strong>The DCF of the machine is the best source.</strong> An EDS often has PDOs switched off that the machine uses.")))
+
+    b.page(f'<h2 style="margin-top:0">{t("Passt meine DBC-Datei noch?", "Does my DBC file still fit?")}</h2><p>',
+        t("Viele Maschinen haben schon eine DBC-Datei. Ändert sich das Mapping eines Geräts, zeigt der Bus-Analyser damit falsche Werte, ohne dass es auffällt. Der Vergleich findet solche Stellen.",
+          "Many machines already have a DBC file. If the mapping of a device changes, the bus analyser shows wrong values with it, and nobody notices. The comparison finds such places."), "</p><br>",
+        b.shot("dbccompare", t("Vergleich der PDOs mit einer DBC-Datei", "Comparison of the PDOs with a DBC file"), box=(0, 0, 980, 345)),
+        f'<h2>{t("So gehst du vor", "What to do")}</h2>',
+        b.steps(
+            t(f"<strong>Öffne die Datei des Geräts</strong> und wähle im Menü {ui('Menu_Reuse')} den Eintrag {ui('Palette_CompareDbc')}.", f"<strong>Open the file of the device</strong> and choose {ui('Palette_CompareDbc')} in the menu {ui('Menu_Reuse')}."),
+            t("<strong>Wähle die DBC-Datei.</strong> Es kann auch die des ganzen Netzes sein. Bei einer EDS oder XDD fragt das Programm danach nach der Node-ID.", "<strong>Choose the DBC file.</strong> It can also be that of the whole network. For an EDS or XDD the application then asks for the node-ID."),
+            t("<strong>Geh die Zeilen durch.</strong> Ein Klick auf eine Zeile schließt das Fenster und führt zum Objekt oder zum PDO.", "<strong>Go through the rows.</strong> A click on a row closes the window and takes you to the object or the PDO.")),
+        f'<h2>{t("Unterschied oder Hinweis", "Difference or note")}</h2>',
+        b.table((t("Art", "Kind"), t("Bedeutung", "Meaning"), t("Beispiele", "Examples")),
+            (ui("DbcCompare_Difference")[1:-1], t("Die beiden Dateien lesen ein Telegramm verschieden.", "The two files read a frame in different ways."), t("Nachricht oder Signal fehlt; andere Länge, Bits, Byte-Reihenfolge, Einheit; anderer Datentyp oder Faktor", "message or signal missing; other length, bits, byte order, data type, factor or unit")),
+            (ui("DbcCompare_Note")[1:-1], t("An den Werten ändert sich nichts.", "The values stay the same."), t("nur eine Seite nennt eine Skalierung, ein Objekt ist in mehrere Signale geteilt, anderer Wertebereich oder andere Zykluszeit", "only one side states a scaling, an object is divided into several signals, another value range or cycle time")),
+            widths=("16%", "34%", "50%")),
+        b.bullets(
+            t("<strong>Namen zählen nicht.</strong> Nachrichten gehören über die CAN-ID zusammen, Signale über ihre Bits.", "<strong>Names do not count.</strong> Messages belong together by their CAN-ID, signals by their bits."),
+            t("<strong>Nachrichten anderer Geräte</strong> werden nur gezählt. Signale, die sich nicht lesen lassen, meldet das Fenster.", "<strong>Messages of other devices</strong> are only counted. The window reports signals it cannot read."),
+            t("<strong>Nicht verglichen</strong> werden Wertetabellen, Empfänger und erweitertes Multiplexing.", "<strong>Not compared</strong> are value tables, receivers and extended multiplexing.")),
+        b.note(t("<strong>Die DBC-Datei wird nur gelesen.</strong> Willst du sie ersetzen, exportiere eine neue, wie auf der vorigen Seite beschrieben.",
+                 "<strong>The DBC file is only read.</strong> To replace it, export a new one, as described on the previous page.")))
 
 
 def appendix(b, chapter):
@@ -1350,6 +1374,7 @@ def appendix(b, chapter):
             + b.bullets(
                 t(f"<strong>Version und System.</strong> {ui('About_Copy')} legt alles in die Zwischenablage.", f"<strong>Version and system.</strong> {ui('About_Copy')} puts it all on the clipboard."),
                 t(f"<strong>Handbuch.</strong> Öffnet dieses PDF, wie {k('F1')}. Es liegt dem Programm bei und braucht kein Netz.", f"<strong>Manual.</strong> Opens this PDF, like {k('F1')}. It comes with the application and needs no network."),
+                t(f"<strong>Neue Versionen.</strong> {ui('Action_OpenReleases')} steht im Menü {ui('Menu_Help')} und in der Suche, nicht in den Fassungen aus einem Store.", f"<strong>New versions.</strong> {ui('Action_OpenReleases')} is in the menu {ui('Menu_Help')} and in the search, but not in the versions from a store."),
                 t(f"<strong>{ui('About_ReportIssue')[1:-1]}.</strong> Führt zur Fehlerliste des Projekts auf GitHub.", f"<strong>{ui('About_ReportIssue')[1:-1]}.</strong> Leads to the project’s issue tracker on GitHub."))
             + f'<h2>{t("Nach einem Absturz", "After a crash")}</h2><p>'
             + t(f"Stürzt das Programm ab, schreibt es <code>crash-report.txt</code> in den Ordner der Einstellungen. Beim nächsten Start weist die Statusleiste darauf hin, und in der Info erscheint eine Karte mit {ui('About_CrashCopy')} und {ui('About_CrashDelete')}.", f"If the application crashes, it writes <code>crash-report.txt</code> to the settings folder. At the next start the status bar mentions it, and the About panel shows a card with {ui('About_CrashCopy')} and {ui('About_CrashDelete')}.") + "</p><p>"
