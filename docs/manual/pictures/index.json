@@ -1,0 +1,445 @@
+{
+ "de": {
+  "controls": {
+   "compare": {
+    "DescriptionsToggle": [ [ 229, 176, 140, 23 ] ],
+    "LeftBox": [ [ 97, 113, 489, 32 ] ],
+    "SwapButton": [ [ 640, 113, 34, 34 ] ],
+    "TakeSeveralRightButton": [ [ 1126, 176, 23, 23 ] ]
+   },
+   "compatibility": {
+    "CompatibilityToggle": [ [ 387, 176, 98, 23 ] ]
+   },
+   "convert": {
+    "ConversionEntries": [ [ 444, 340, 423, 360 ] ],
+    "ConversionToggle": [ [ 444, 235, 203, 33 ] ]
+   },
+   "datasheet": {
+    "DataSheetChipButton": [ [ 656, 608, 112, 22 ] ],
+    "FindingCard": [ [ 943, 178, 281, 467 ] ]
+   },
+   "dcf": {
+    "BitRateBox": [ [ 665, 250, 312, 32 ] ],
+    "NetNumberBox": [ [ 665, 459, 312, 32 ] ],
+    "NodeIdBox": [ [ 337, 250, 312, 32 ] ],
+    "NodeNameBox": [ [ 337, 340, 640, 32 ] ]
+   },
+   "defstruct": {
+    "MemberTypeField": [ [ 1073, 273, 151, 30 ] ]
+   },
+   "details": {
+    "CopyMenuButton": [ [ 1101, 178, 28, 28 ] ],
+    "DetailValueRange": [ [ 1073, 583, 151, 19 ] ],
+    "HighLimitField": [ [ 1073, 689, 151, 21 ] ],
+    "PdoChoice": [ [ 1057, 386, 122, 32 ] ],
+    "ValueField": [ [ 1073, 718, 151, 21 ] ]
+   },
+   "edit": {
+    "EditBox": [ [ 1073, 573, 151, 32 ] ],
+    "SaveButton": [ [ 417, 8, 117, 34 ] ]
+   },
+   "edited": {
+    "SourceButton": [ [ 660, 98, 98, 31 ] ],
+    "SourcePreviewNote": [ [ 417, 173, 487, 15 ] ]
+   },
+   "finding": {
+    "CopyFindingButton": [ [ 1145, 191, 28, 28 ] ],
+    "QuickFixButton": [ [ 958, 558, 251, 50 ] ],
+    "ShowInSourceButton": [ [ 958, 618, 175, 32 ] ]
+   },
+   "folder": {
+    "ExportFolderButton": [ [ 988, 69, 189, 34 ] ],
+    "OnlyFindingsCheck": [ [ 97, 365, 199, 32 ] ],
+    "OtherFolderButton": [ [ 797, 69, 34, 34 ] ],
+    "ProgressLabel": [ [ 97, 255, 151, 15 ] ],
+    "TotalFilesWithErrors": [ [ 233, 192, 96, 30 ] ]
+   },
+   "identity": {
+    "ApplyIdentityButton": [ [ 444, 680, 254, 33 ] ]
+   },
+   "insert": {
+    "InsertButton": [ [ 247, 704, 130, 33 ] ],
+    "SourceBox": [ [ 247, 246, 320, 32 ] ]
+   },
+   "migration": {
+    "CreateMigratedButton": [ [ 769, 205, 137, 23 ] ],
+    "FilterPanel": [ [ 97, 205, 1119, 29 ] ],
+    "RulePanel": [ [ 959, 253, 263, 375 ] ]
+   },
+   "new": {
+    "ChooseSourceButton": [ [ 219, 667, 204, 33 ] ],
+    "CreateButton": [ [ 219, 728, 106, 33 ] ]
+   },
+   "new-end": {
+    "BitRateList": [ [ 219, 481, 640, 60 ] ],
+    "RevisionNumberBox": [ [ 656, 364, 203, 32 ] ],
+    "TxPdosBox": [ [ 547, 608, 312, 32 ] ],
+    "VendorNameBox": [ [ 219, 163, 312, 32 ] ]
+   },
+   "nodeids": {
+    "NodeIdsButton": [ [ 437, 98, 102, 31 ] ],
+    "NodeIdsSummary": [ [ 417, 168, 487, 17 ] ]
+   },
+   "pdo-drag": {
+    "PdosButton": [ [ 188, 98, 75, 31 ] ]
+   },
+   "problems": {
+    "ExportReportButton": [ [ 820, 523, 24, 24 ] ],
+    "GroupingBox": [ [ 816, 555, 88, 32 ] ],
+    "ProblemFilterBox": [ [ 597, 555, 212, 32 ] ],
+    "ValidateButton": [ [ 790, 523, 24, 24 ] ],
+    "ValidationOptionsButton": [ [ 850, 523, 24, 24 ] ],
+    "WarningsToggle": [ [ 492, 560, 97, 23 ] ]
+   },
+   "profile": {
+    "ProfileButton": [ [ 363, 98, 72, 31 ] ],
+    "ProfileChip": [ [ 660, 623, 69, 22 ] ],
+    "ProfileSummary": [ [ 417, 168, 487, 17 ] ]
+   },
+   "replace": {
+    "PatternBox": [ [ 740, 280, 158, 32 ] ],
+    "ScopeBox": [ [ 877, 234, 190, 32 ] ]
+   },
+   "scale": {
+    "SelectionFactorBox": [ [ 958, 590, 121, 32 ] ],
+    "SelectionScalePreview": [ [ 958, 628, 251, 48 ] ],
+    "SelectionValueField": [ [ 958, 462, 251, 21 ] ]
+   },
+   "simulator": {
+    "FrameBox": [ [ 562, 227, 313, 32 ] ],
+    "PdoBox": [ [ 444, 227, 110, 32 ] ],
+    "ValueRows": [ [ 444, 328, 431, 175 ] ]
+   },
+   "simulator-compare": {
+    "CounterexampleButton": [ [ 444, 632, 187, 33 ] ],
+    "ValueRows": [ [ 444, 305, 431, 176 ] ],
+    "VersionBox": [ [ 444, 548, 351, 32 ] ]
+   },
+   "srdo": {
+    "ExportSafetyButton": [ [ 658, 194, 217, 21 ] ],
+    "SrdosButton": [ [ 265, 98, 84, 31 ] ]
+   },
+   "srdopreview": {
+    "PreviewNodeIdBox": [ [ 600, 225, 80, 32 ] ]
+   },
+   "table": {
+    "ObjectTableHeader": [ [ 91, 226, 812, 44 ] ],
+    "RowSummary": [ [ 793, 194, 110, 15 ] ],
+    "TableViewButton": [ [ 165, 188, 83, 27 ] ]
+   },
+   "tabs": {
+    "ModifiedDot": [ [ 671, 70, 7, 7 ] ]
+   },
+   "targets": {
+    "ImportTargetPicker": [ [ 417, 176, 487, 32 ] ],
+    "TargetAdvice": [ [ 417, 451, 487, 289 ] ],
+    "TargetFindingHeader": [ [ 438, 237, 445, 17 ] ],
+    "TargetMatrixButton": [ [ 417, 379, 164, 33 ] ]
+   },
+   "welcome": {
+    "LanguageButton": [ [ 1155, 10, 37, 30 ] ]
+   }
+  },
+  "sizes": {
+   "about-817-41-412-532.webp": [ 412, 532 ],
+   "add-73-134-320-490.webp": [ 320, 490 ],
+   "allocation-0-0-1140-345.webp": [ 1140, 345 ],
+   "canids-400-134-521-600.webp": [ 521, 600 ],
+   "card-405-142-500-325.webp": [ 500, 325 ],
+   "compare-0-0-1240-500.webp": [ 1240, 500 ],
+   "compatibility-0-51-1240-560.webp": [ 1240, 560 ],
+   "convert-0-51-1240-560.webp": [ 1240, 560 ],
+   "created-0-51-922-325.webp": [ 922, 325 ],
+   "dark-0-0-1240-640.webp": [ 1240, 640 ],
+   "datasheet-0-51-1240-722.webp": [ 1240, 722 ],
+   "dbc.webp": [ 440, 236 ],
+   "dcf-255-110-800-480.webp": [ 800, 480 ],
+   "dcf-created-0-51-1240-500.webp": [ 1240, 500 ],
+   "defstruct-926-134-314-446.webp": [ 314, 446 ],
+   "details-922-134-318-640.webp": [ 318, 640 ],
+   "details-outside-922-420-318-165.webp": [ 318, 165 ],
+   "edit-922-552-318-165.webp": [ 318, 165 ],
+   "edit-error-922-552-318-165.webp": [ 318, 165 ],
+   "edit.webp": [ 1240, 800 ],
+   "edited.webp": [ 1240, 800 ],
+   "examples-255-455-650-220.webp": [ 650, 220 ],
+   "exportmenu-835-94-405-340.webp": [ 405, 340 ],
+   "filter-73-134-560-430.webp": [ 560, 430 ],
+   "finding.webp": [ 1240, 800 ],
+   "fixed-400-580-521-193.webp": [ 521, 193 ],
+   "folder-0-0-1240-690.webp": [ 1240, 690 ],
+   "identity-408-356-500-384.webp": [ 500, 384 ],
+   "insert-73-94-1167-655.webp": [ 1167, 655 ],
+   "language-960-0-280-380.webp": [ 280, 380 ],
+   "leftbehind-926-170-312-208.webp": [ 312, 208 ],
+   "leftbehind-form-80-218-306-204.webp": [ 306, 204 ],
+   "machines-0-155-1240-455.webp": [ 1240, 455 ],
+   "mainmenu-0-0-620-460.webp": [ 620, 460 ],
+   "matrix.webp": [ 1140, 810 ],
+   "menu-270-475-280-300.webp": [ 280, 300 ],
+   "migration-0-51-1240-722.webp": [ 1240, 722 ],
+   "migrations-0-190-1240-140.webp": [ 1240, 140 ],
+   "multi-922-134-318-489.webp": [ 318, 489 ],
+   "network-73-270-1167-480.webp": [ 1167, 480 ],
+   "new-73-51-1167-722.webp": [ 1167, 722 ],
+   "new-end-204-60-680-640.webp": [ 680, 640 ],
+   "nodeids-73-76-847-440.webp": [ 847, 440 ],
+   "overview.webp": [ 1240, 800 ],
+   "palette-words-310-0-620-205.webp": [ 620, 205 ],
+   "paste-80-216-306-217.webp": [ 306, 217 ],
+   "pdo-after-414-440-495-300.webp": [ 495, 300 ],
+   "pdo-drag.webp": [ 1240, 800 ],
+   "pdo-long-410-170-510-565.webp": [ 510, 565 ],
+   "pdo-summary-412-200-560-203.webp": [ 560, 203 ],
+   "problems-400-512-521-172.webp": [ 521, 172 ],
+   "profile.webp": [ 1240, 800 ],
+   "references-922-592-318-168.webp": [ 318, 168 ],
+   "rename-80-216-306-254.webp": [ 306, 254 ],
+   "replace-235-112-850-335.webp": [ 850, 335 ],
+   "replacepattern-235-205-850-235.webp": [ 850, 235 ],
+   "report-dictionary-0-0-1100-400.webp": [ 1100, 400 ],
+   "report-pdos-0-148-1100-290.webp": [ 1100, 290 ],
+   "report-supplier-0-0-1000-880.webp": [ 1000, 880 ],
+   "report-validation.webp": [ 1100, 560 ],
+   "reusemenu-870-94-370-170.webp": [ 370, 170 ],
+   "review-73-51-1167-330.webp": [ 1167, 330 ],
+   "rules-400-355-521-260.webp": [ 521, 260 ],
+   "saveas.webp": [ 440, 406 ],
+   "scale-926-168-312-560.webp": [ 312, 560 ],
+   "scaling-440-306-455-172.webp": [ 455, 172 ],
+   "search-0-94-1240-285.webp": [ 1240, 285 ],
+   "simulator-412-150-498-395.webp": [ 498, 395 ],
+   "simulator-compare-412-150-500-540.webp": [ 500, 540 ],
+   "simulator-tests-412-462-498-262.webp": [ 498, 262 ],
+   "srdo-73-76-847-645.webp": [ 847, 645 ],
+   "srdopreview-410-215-496-660.webp": [ 496, 660 ],
+   "table-0-51-1240-560.webp": [ 1240, 560 ],
+   "tabs-0-0-1240-560.webp": [ 1240, 560 ],
+   "targets-405-134-515-555.webp": [ 515, 555 ],
+   "targets-73-92-1167-44.webp": [ 1167, 44 ],
+   "welcome-0-0-1240-700.webp": [ 1240, 700 ]
+  }
+ },
+ "en": {
+  "controls": {
+   "compare": {
+    "DescriptionsToggle": [ [ 240, 176, 110, 23 ] ],
+    "LeftBox": [ [ 97, 113, 489, 32 ] ],
+    "SwapButton": [ [ 640, 113, 34, 34 ] ],
+    "TakeSeveralRightButton": [ [ 1015, 176, 23, 23 ] ]
+   },
+   "compatibility": {
+    "CompatibilityToggle": [ [ 367, 176, 95, 23 ] ]
+   },
+   "convert": {
+    "ConversionEntries": [ [ 444, 299, 423, 360 ] ],
+    "ConversionToggle": [ [ 444, 235, 134, 33 ] ]
+   },
+   "datasheet": {
+    "DataSheetChipButton": [ [ 635, 608, 112, 22 ] ],
+    "FindingCard": [ [ 943, 178, 281, 433 ] ]
+   },
+   "dcf": {
+    "BitRateBox": [ [ 665, 233, 312, 32 ] ],
+    "NetNumberBox": [ [ 665, 442, 312, 32 ] ],
+    "NodeIdBox": [ [ 337, 233, 312, 32 ] ],
+    "NodeNameBox": [ [ 337, 323, 640, 32 ] ]
+   },
+   "defstruct": {
+    "MemberTypeField": [ [ 1073, 273, 151, 21 ] ]
+   },
+   "details": {
+    "CopyMenuButton": [ [ 1109, 178, 28, 28 ] ],
+    "DetailValueRange": [ [ 1073, 583, 151, 19 ] ],
+    "HighLimitField": [ [ 1073, 689, 151, 21 ] ],
+    "PdoChoice": [ [ 1057, 386, 119, 32 ] ],
+    "ValueField": [ [ 1073, 718, 151, 21 ] ]
+   },
+   "edit": {
+    "EditBox": [ [ 1073, 573, 151, 32 ] ],
+    "SaveButton": [ [ 410, 8, 83, 34 ] ]
+   },
+   "edited": {
+    "SourceButton": [ [ 689, 98, 85, 31 ] ],
+    "SourcePreviewNote": [ [ 417, 173, 487, 15 ] ]
+   },
+   "finding": {
+    "CopyFindingButton": [ [ 1145, 191, 28, 28 ] ],
+    "QuickFixButton": [ [ 958, 541, 246, 50 ] ],
+    "ShowInSourceButton": [ [ 958, 601, 149, 32 ] ]
+   },
+   "folder": {
+    "ExportFolderButton": [ [ 1026, 69, 150, 34 ] ],
+    "OnlyFindingsCheck": [ [ 97, 365, 178, 32 ] ],
+    "OtherFolderButton": [ [ 833, 69, 34, 34 ] ],
+    "ProgressLabel": [ [ 97, 255, 128, 15 ] ],
+    "TotalFilesWithErrors": [ [ 233, 192, 96, 30 ] ]
+   },
+   "identity": {
+    "ApplyIdentityButton": [ [ 444, 680, 176, 33 ] ]
+   },
+   "insert": {
+    "InsertButton": [ [ 247, 704, 110, 33 ] ],
+    "SourceBox": [ [ 247, 246, 320, 32 ] ]
+   },
+   "migration": {
+    "CreateMigratedButton": [ [ 643, 205, 108, 23 ] ],
+    "FilterPanel": [ [ 97, 205, 1119, 29 ] ],
+    "RulePanel": [ [ 959, 253, 263, 375 ] ]
+   },
+   "new": {
+    "ChooseSourceButton": [ [ 219, 667, 234, 33 ] ],
+    "CreateButton": [ [ 219, 728, 93, 33 ] ]
+   },
+   "new-end": {
+    "BitRateList": [ [ 219, 481, 640, 60 ] ],
+    "RevisionNumberBox": [ [ 656, 379, 203, 32 ] ],
+    "TxPdosBox": [ [ 547, 608, 312, 32 ] ],
+    "VendorNameBox": [ [ 219, 192, 312, 32 ] ]
+   },
+   "nodeids": {
+    "NodeIdsButton": [ [ 443, 98, 102, 31 ] ],
+    "NodeIdsSummary": [ [ 417, 168, 487, 17 ] ]
+   },
+   "pdo-drag": {
+    "PdosButton": [ [ 186, 98, 75, 31 ] ]
+   },
+   "problems": {
+    "ExportReportButton": [ [ 820, 523, 24, 24 ] ],
+    "GroupingBox": [ [ 816, 555, 88, 32 ] ],
+    "ProblemFilterBox": [ [ 584, 555, 225, 32 ] ],
+    "ValidateButton": [ [ 790, 523, 24, 24 ] ],
+    "ValidationOptionsButton": [ [ 850, 523, 24, 24 ] ],
+    "WarningsToggle": [ [ 491, 560, 85, 23 ] ]
+   },
+   "profile": {
+    "ProfileButton": [ [ 361, 98, 81, 31 ] ],
+    "ProfileChip": [ [ 638, 623, 69, 22 ] ],
+    "ProfileSummary": [ [ 417, 168, 487, 17 ] ]
+   },
+   "replace": {
+    "PatternBox": [ [ 586, 263, 154, 32 ] ],
+    "ScopeBox": [ [ 877, 217, 190, 32 ] ]
+   },
+   "scale": {
+    "SelectionFactorBox": [ [ 958, 590, 121, 32 ] ],
+    "SelectionScalePreview": [ [ 958, 628, 251, 48 ] ],
+    "SelectionValueField": [ [ 958, 462, 251, 21 ] ]
+   },
+   "simulator": {
+    "FrameBox": [ [ 562, 227, 313, 32 ] ],
+    "PdoBox": [ [ 444, 227, 110, 32 ] ],
+    "ValueRows": [ [ 444, 328, 431, 175 ] ]
+   },
+   "simulator-compare": {
+    "CounterexampleButton": [ [ 444, 615, 186, 33 ] ],
+    "ValueRows": [ [ 444, 305, 431, 176 ] ],
+    "VersionBox": [ [ 444, 548, 351, 32 ] ]
+   },
+   "srdo": {
+    "ExportSafetyButton": [ [ 632, 194, 170, 21 ] ],
+    "SrdosButton": [ [ 263, 98, 84, 31 ] ]
+   },
+   "srdopreview": {
+    "PreviewNodeIdBox": [ [ 591, 225, 80, 32 ] ]
+   },
+   "table": {
+    "ObjectTableHeader": [ [ 91, 226, 812, 44 ] ],
+    "RowSummary": [ [ 818, 194, 86, 15 ] ],
+    "TableViewButton": [ [ 159, 188, 73, 27 ] ]
+   },
+   "tabs": {
+    "ModifiedDot": [ [ 671, 70, 7, 7 ] ]
+   },
+   "targets": {
+    "ImportTargetPicker": [ [ 417, 176, 487, 32 ] ],
+    "TargetAdvice": [ [ 417, 434, 487, 289 ] ],
+    "TargetFindingHeader": [ [ 438, 237, 445, 17 ] ],
+    "TargetMatrixButton": [ [ 417, 362, 157, 33 ] ]
+   },
+   "welcome": {
+    "LanguageButton": [ [ 1155, 10, 37, 30 ] ]
+   }
+  },
+  "sizes": {
+   "about-817-41-412-532.webp": [ 412, 532 ],
+   "add-73-134-320-490.webp": [ 320, 490 ],
+   "allocation-0-0-1140-345.webp": [ 1140, 345 ],
+   "canids-400-134-521-600.webp": [ 521, 600 ],
+   "card-405-142-500-325.webp": [ 500, 325 ],
+   "compare-0-0-1240-500.webp": [ 1240, 500 ],
+   "compatibility-0-51-1240-560.webp": [ 1240, 560 ],
+   "convert-0-51-1240-560.webp": [ 1240, 560 ],
+   "created-0-51-922-325.webp": [ 922, 325 ],
+   "dark-0-0-1240-640.webp": [ 1240, 640 ],
+   "datasheet-0-51-1240-722.webp": [ 1240, 722 ],
+   "dbc.webp": [ 440, 236 ],
+   "dcf-255-110-800-480.webp": [ 800, 480 ],
+   "dcf-created-0-51-1240-500.webp": [ 1240, 500 ],
+   "defstruct-926-134-314-430.webp": [ 314, 430 ],
+   "details-922-134-318-640.webp": [ 318, 640 ],
+   "details-outside-922-420-318-165.webp": [ 318, 165 ],
+   "edit-922-552-318-165.webp": [ 318, 165 ],
+   "edit-error-922-552-318-165.webp": [ 318, 165 ],
+   "edit.webp": [ 1240, 800 ],
+   "edited.webp": [ 1240, 800 ],
+   "examples-255-455-650-220.webp": [ 650, 220 ],
+   "exportmenu-835-94-405-340.webp": [ 405, 340 ],
+   "filter-73-134-560-430.webp": [ 560, 430 ],
+   "finding.webp": [ 1240, 800 ],
+   "fixed-400-580-521-193.webp": [ 521, 193 ],
+   "folder-0-0-1240-690.webp": [ 1240, 690 ],
+   "identity-408-356-500-384.webp": [ 500, 384 ],
+   "insert-73-94-1167-655.webp": [ 1167, 655 ],
+   "language-960-0-280-380.webp": [ 280, 380 ],
+   "leftbehind-926-170-312-208.webp": [ 312, 208 ],
+   "leftbehind-form-80-218-306-204.webp": [ 306, 204 ],
+   "machines-0-155-1240-455.webp": [ 1240, 455 ],
+   "mainmenu-0-0-620-460.webp": [ 620, 460 ],
+   "matrix.webp": [ 1140, 810 ],
+   "menu-270-475-280-300.webp": [ 280, 300 ],
+   "migration-0-51-1240-722.webp": [ 1240, 722 ],
+   "migrations-0-190-1240-140.webp": [ 1240, 140 ],
+   "multi-922-134-318-489.webp": [ 318, 489 ],
+   "network-73-270-1167-480.webp": [ 1167, 480 ],
+   "new-73-51-1167-722.webp": [ 1167, 722 ],
+   "new-end-204-60-680-640.webp": [ 680, 640 ],
+   "nodeids-73-76-847-440.webp": [ 847, 440 ],
+   "overview.webp": [ 1240, 800 ],
+   "palette-words-310-0-620-205.webp": [ 620, 205 ],
+   "paste-80-216-306-204.webp": [ 306, 204 ],
+   "pdo-after-414-440-495-300.webp": [ 495, 300 ],
+   "pdo-drag.webp": [ 1240, 800 ],
+   "pdo-long-410-170-510-565.webp": [ 510, 565 ],
+   "pdo-summary-412-200-560-203.webp": [ 560, 203 ],
+   "problems-400-512-521-172.webp": [ 521, 172 ],
+   "profile.webp": [ 1240, 800 ],
+   "references-922-592-318-168.webp": [ 318, 168 ],
+   "rename-80-216-306-254.webp": [ 306, 254 ],
+   "replace-235-112-850-335.webp": [ 850, 335 ],
+   "replacepattern-235-188-850-235.webp": [ 850, 235 ],
+   "report-dictionary-0-0-1100-400.webp": [ 1100, 400 ],
+   "report-pdos-0-148-1100-290.webp": [ 1100, 290 ],
+   "report-supplier-0-0-1000-880.webp": [ 1000, 880 ],
+   "report-validation.webp": [ 1100, 560 ],
+   "reusemenu-870-94-370-170.webp": [ 370, 170 ],
+   "review-73-51-1167-330.webp": [ 1167, 330 ],
+   "rules-632-341-461-230.webp": [ 461, 230 ],
+   "saveas.webp": [ 440, 389 ],
+   "scale-926-168-312-560.webp": [ 312, 560 ],
+   "scaling-440-306-455-172.webp": [ 455, 172 ],
+   "search-0-94-1240-285.webp": [ 1240, 285 ],
+   "simulator-412-150-498-395.webp": [ 498, 395 ],
+   "simulator-compare-412-150-500-540.webp": [ 500, 540 ],
+   "simulator-tests-412-462-498-262.webp": [ 498, 262 ],
+   "srdo-73-76-847-645.webp": [ 847, 645 ],
+   "srdopreview-410-215-496-642.webp": [ 496, 642 ],
+   "table-0-51-1240-560.webp": [ 1240, 560 ],
+   "tabs-0-0-1240-560.webp": [ 1240, 560 ],
+   "targets-405-134-515-555.webp": [ 515, 555 ],
+   "targets-73-92-1167-44.webp": [ 1167, 44 ],
+   "welcome-0-0-1240-700.webp": [ 1240, 700 ]
+  }
+ },
+ "version": "1.6"
+}

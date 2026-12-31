@@ -650,6 +650,7 @@ whose change XML would not keep.
 | [0059](../decisions/0059-mac-app-store.md) | The Mac App Store variant is the same application in the sandbox; access to files and folders is kept as bookmarks, and saving replaces the file from a folder of the system |
 | [0060](../decisions/0060-dbc-export.md) | The PDOs of a device are exported as a DBC file: only those in use, names with the object's address, a node-ID asked for where the file has none |
 | [0061](../decisions/0061-dbc-of-a-network.md) | The devices of a network become one DBC file: a frame is one message of its sender, the devices that map it are its receivers |
+| [0062](../decisions/0062-documentation-website.md) | The documentation website has one page per chapter of the manual, generated from the same text |
 
 ---
 

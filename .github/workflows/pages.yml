@@ -7,7 +7,10 @@ on:
       - "website/**"
       - "src/EdsDcfStudio.App/Assets/app-icon.svg"
       - "docs/design/screenshots/**"
-      - "docs/manual/*.pdf"
+      - "docs/manual/**"
+      # The documentation quotes the labels of the application.
+      - "src/EdsDcfStudio.Presentation/Localization/Strings.resx"
+      - "src/EdsDcfStudio.Presentation/Localization/Strings.de.resx"
       - "eng/prepare-pages.py"
       # The version these name is compared with the website's.
       - "README.md"
@@ -20,7 +23,10 @@ on:
       - "website/**"
       - "src/EdsDcfStudio.App/Assets/app-icon.svg"
       - "docs/design/screenshots/**"
-      - "docs/manual/*.pdf"
+      - "docs/manual/**"
+      # The documentation quotes the labels of the application.
+      - "src/EdsDcfStudio.Presentation/Localization/Strings.resx"
+      - "src/EdsDcfStudio.Presentation/Localization/Strings.de.resx"
       - "eng/prepare-pages.py"
       # The version these name is compared with the website's.
       - "README.md"
@@ -49,8 +55,10 @@ jobs:
           node --check website/studio.js
           node --check website/theme.js
           node --check website/language.js
+          node --check website/docs/docs.js
+          node --check website/docs/language.js
           python3 eng/prepare-pages.py
-          node --test website/tests/language.test.js
+          node --test website/tests/language.test.js website/tests/docs.test.js
       - name: Exercise the mobile language menu in Chrome
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &

@@ -1,0 +1,18 @@
+{
+  "documentation": "Dokumentation",
+  "description": "CANopen-Dateien (EDS, DCF, XDD und XDC) mit EdsDcf Studio öffnen, prüfen, bearbeiten, vergleichen und migrieren: Kapitel für Kapitel, mit Bildern.",
+  "lead": "Alles, was EdsDcf Studio kann, Schritt für Schritt und mit Bildern. Du kannst jedes Kapitel für sich lesen.",
+  "state": "Diese Seiten beschreiben Version {version}. Denselben Text gibt es als {pdf} zum Lesen ohne Netz. Es liegt auch dem Programm bei: Drücke {key}.",
+  "pdf": "PDF-Handbuch",
+  "search": "Doku durchsuchen",
+  "chapters": "Kapitel",
+  "chapter": "Kapitel",
+  "appendix": "Anhang",
+  "none": "Nichts gefunden.",
+  "one": "1 Treffer",
+  "many": "{n} Treffer",
+  "error": "Die Suche konnte nicht geladen werden.",
+  "previous": "Zurück",
+  "next": "Weiter",
+  "pagination": "Voriges und nächstes Kapitel"
+}

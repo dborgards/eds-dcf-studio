@@ -2,13 +2,17 @@
 
 Two PDFs, one German and one English, with the same chapters. They ship with the application
 (Help, F1), with every release and on the [website](https://studio.eds-dcf.net/)
-([ADR 0029](../decisions/0029-manual-as-pdf-in-every-package.md)).
+([ADR 0029](../decisions/0029-manual-as-pdf-in-every-package.md)). The same text is the
+[documentation on the website](https://studio.eds-dcf.net/docs/), one page per chapter
+([ADR 0062](../decisions/0062-documentation-website.md)).
 
 | File | Content |
 | --- | --- |
 | `content.py` | the text of both languages, side by side, chapter by chapter |
 | `layout.py`, `manual.css` | the building blocks of a page and their look |
 | `build.py`, `print.cjs`, `reports.cjs` | HTML to PDF with Chromium |
+| `web.py` | the chapters as web pages, used by `eng/prepare-pages.py` |
+| `pictures` | the parts of the screenshots on the web pages and the positions of the controls, written by `build.py` |
 | `*.pdf` | the result, committed so that a build of the application needs none of the tools |
 
 Labels of the application are not typed in the text: `ui("Action_Save")` reads them from
@@ -29,6 +33,12 @@ python3 docs/manual/build.py "$EDSDCF_MANUAL_SCREENSHOTS" --version 1.6
 
 The build prints the free space of every page and stops when text runs into the footer. Look at the
 pages afterwards: the numbered marks on the pictures follow the controls, but a picture's crop is fixed.
+
+Add `--pictures-only` to write only the pictures of the web pages and leave the PDFs alone.
+
+A change of the text alone needs no build for the website: it is online with the merge to `main`. When you
+add a chapter, give it an address in `SLUGS` of `web.py`. Text that speaks of the paper, such as “see the
+next page”, needs an entry in `PAPER` there; the Pages check fails without one.
 
 ## When to rebuild
 
