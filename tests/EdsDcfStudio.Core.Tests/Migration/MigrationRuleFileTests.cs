@@ -58,6 +58,10 @@ public sealed class MigrationRuleFileTests : IDisposable
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "2", "factor": 2 }] }""", "\"2\" is no object")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000" }] }""", "says nothing")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 0 }] }""", "is 0")]
+    [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 1.5e-28 }] }""", "1.5e-28")]
+    [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "offset": 0.10000000000000000000000000001 }] }""", "28 decimal places")]
+    [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 1e40 }] }""", "too large")]
+    [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": "2" }] }""", "no number")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 2 }, { "object": "2000:0", "factor": 3 }] }""", "two rules for 0x2000:00")]
     [InlineData("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "movedTo": "0x3000" }, { "object": "0x2001", "movedTo": "0x3000" }] }""", "to 0x3000:00")]
     public void What_is_not_understood_is_refused(string text, string reason)
@@ -117,4 +121,16 @@ public sealed class MigrationRuleFileTests : IDisposable
     [InlineData(null, null)]
     public void Addresses_are_read_as_they_are_usually_written(string? text, string? expected)
         => (ParameterAddress.TryParse(text, out ParameterAddress address) ? address.ToString() : null).Should().Be(expected);
+
+    // From the file to the value that is written: nothing on the way may round.
+    [Fact]
+    public void A_factor_of_the_file_is_the_one_that_is_calculated_with()
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, EdsDcfNet.CanOpenDataType.Real64, "1");
+        IReadOnlyList<MigrationRule> rules = MigrationRuleFile.Parse("""{ "dcfMigration": 1, "rules": [{ "object": "0x2000", "factor": 1.5e-27, "offset": null }] }""");
+
+        DcfMigration.Analyze(device.Dcf([("0x2000", "1e27")]), device.Eds(), device.Eds("next.eds"), rules)
+            .Create(new EdsDcfStudio.Core.Documents.DeviceDocumentService(), new Dictionary<ParameterAddress, MigrationDecision>())
+            .ObjectDictionary.Objects[0x2000].ParameterValue.Should().Be("1.5");
+    }
 }

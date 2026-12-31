@@ -328,7 +328,7 @@ def read(b, chapter):
         b.legend(
             (t("Format.", "Format."), t("Das Schild am Reiter nennt EDS, DCF, XDD oder XDC.", "The badge on the tab says EDS, DCF, XDD or XDC.")),
             (t("Geändert.", "Changed."), t("Der Punkt verschwindet, sobald du speicherst oder die Änderungen zurücknimmst.", "The dot goes when you save or take the changes back.")),
-            (t("Schließen.", "Close."), t(f"Mit dem Kreuz oder {k('Ctrl', 'W')}. Bei nicht gespeicherten Änderungen fragt das Programm nach.", f"With the cross or {k('Ctrl', 'W')}. The application asks if there are unsaved changes."))),
+            (t("Schließen.", "Close."), t(f"Mit dem Kreuz oder {k('Ctrl', 'W')}. Bei nicht gespeicherten Änderungen fragt das Programm nach und bietet an, sie zu speichern.", f"With the cross or {k('Ctrl', 'W')}. If there are unsaved changes, the application asks and offers to save them."))),
         f'<h2>{t("Vier Wege, eine Datei zu öffnen", "Four ways to open a file")}</h2>',
         b.bullets(
             t(f"{ui('Action_Open')} in der Befehlsleiste oder {k('Ctrl', 'O')}", f"{ui('Action_Open')} in the command bar or {k('Ctrl', 'O')}"),
@@ -354,7 +354,7 @@ def read(b, chapter):
             t("Beim nächsten Start öffnet das Programm schreibgeschützte Dateien nicht von selbst wieder.", "Files opened for review do not come back by themselves at the next start.")),
         f'<h2>{t("Mit Beispielen üben", "Practise with examples")}</h2>',
         b.two(b.shot("examples", t("Beispiele auf der Startseite", "Examples on the welcome page"), box=(255, 455, 650, 220)),
-            "<p>" + t("Die Startseite bietet sieben Beispiele an. Klicke auf „Beispiele entdecken“ und wähle eines aus. Es öffnet sich gleich in der passenden Ansicht.", "The welcome page offers seven examples. Click “Explore examples” and choose one. It opens in the view that fits it.") + "</p>", "100mm 1fr"),
+            "<p>" + t("Die Startseite bietet sieben Beispiele an. Klicke auf „Beispiele entdecken“ und wähle eines aus. Es öffnet sich gleich in der passenden Ansicht. Beispiele liegen in einem temporären Ordner. Speicherst du eine Änderung, fragt das Programm deshalb nach einem festen Ort.", "The welcome page offers seven examples. Click “Explore examples” and choose one. It opens in the view that fits it. Examples lie in a temporary folder, so the application asks for a permanent place when you save a change.") + "</p>", "100mm 1fr"),
         b.table(None,
             (ui("Demo_Invalid")[1:-1], t(f"eine Produktnummer, die an zwei Stellen verschieden ist ({b.ref('12')})", f"a product number that differs in two places ({b.ref('12')})")),
             (f'{ui("Demo_Drive")[1:-1]}<br>{ui("Demo_Valve")[1:-1]}', t(f"die PDOs eines Antriebs ({b.ref('14')}) und das Profil eines Ventils ({b.ref('17')})", f"the PDOs of a drive ({b.ref('14')}) and the profile of a valve ({b.ref('17')})")),
@@ -440,6 +440,7 @@ def read(b, chapter):
         b.table(None,
             (t("PDO- und SRDO-Mapping", "PDO and SRDO mapping"), t("Einträge ab <code>0x1600</code>, <code>0x1A00</code> und <code>0x1381</code>, mit Standardwert und konfiguriertem Wert", "entries from <code>0x1600</code>, <code>0x1A00</code> and <code>0x1381</code> on, with default and configured value")),
             (t("Multiplex-PDOs", "Multiplexed PDOs"), t("die Listen ab <code>0x1FA0</code> (Scanner) und <code>0x1FD0</code> (Dispatcher)", "the lists from <code>0x1FA0</code> (scanner) and <code>0x1FD0</code> (dispatcher) on")),
+            (t("Eigene Datentypen", "Data types of your own"), t("Objekte und Mitglieder eines <code>DEFSTRUCT</code>, die einen <code>DEFTYPE</code> der Datei nennen", "objects and members of a <code>DEFSTRUCT</code> that name a <code>DEFTYPE</code> of the file")),
             (t("Verknüpfungen", "Links"), t("<code>ObjectLinks</code> und <code>InvertedSRAD</code>", "<code>ObjectLinks</code> and <code>InvertedSRAD</code>")),
             (t("Module und dynamische Kanäle", "Modules and dynamic channels"), t("führen in EDS und DCF zur Zeile im Quelltext", "lead to the line in the source text of an EDS or DCF")),
             widths=("34%", "66%")),
@@ -449,8 +450,8 @@ def read(b, chapter):
               b.shot("leftbehind", t("Karte Verweise ins Leere", "Card References left behind"), box=(926, 170, 312, 208))
               + b.cap(t("Danach: Eine Karte führt zu jeder Stelle, die noch die alte Adresse nennt.", "After: a card leads to every place that still names the old address."))),
         "<p style='margin-top:4mm'>",
-        t(f"PDO- und SRDO-Mappings, die Listen der Multiplex-PDOs und Verknüpfungen ziehen beim Verschieben mit um. Nicht mit gehen Ausdrücke mit <code>$NODEID</code> und ein Block einer Multiplex-Liste, von dem nur ein Subobjekt umzieht. Was das Programm nicht sicher mitführen kann, meldet es. Beim Entfernen erscheint dieselbe Karte. Sie verschwindet, sobald alle Stellen korrigiert sind oder du die Änderung mit {k('Ctrl', 'Z')} zurücknimmst.",
-          f"PDO and SRDO mappings, the lists of multiplexed PDOs and links follow a move. Expressions with <code>$NODEID</code> do not, nor does a block of a multiplexed list when only one of its sub-objects moves. What the application cannot safely take along, it reports. The same card appears after you remove an object. It goes away once every place is corrected, or when you take the change back with {k('Ctrl', 'Z')}."), "</p>")
+        t(f"PDO- und SRDO-Mappings, die Listen der Multiplex-PDOs, eigene Datentypen und Verknüpfungen ziehen beim Verschieben mit um. Nicht mit gehen Ausdrücke mit <code>$NODEID</code> und ein Block einer Multiplex-Liste, von dem nur ein Subobjekt umzieht. Was das Programm nicht sicher mitführen kann, meldet es. Beim Entfernen erscheint dieselbe Karte. Sie verschwindet, sobald alle Stellen korrigiert sind oder du die Änderung mit {k('Ctrl', 'Z')} zurücknimmst.",
+          f"PDO and SRDO mappings, the lists of multiplexed PDOs, data types of your own and links follow a move. Expressions with <code>$NODEID</code> do not, nor does a block of a multiplexed list when only one of its sub-objects moves. What the application cannot safely take along, it reports. The same card appears after you remove an object. It goes away once every place is corrected, or when you take the change back with {k('Ctrl', 'Z')}."), "</p>")
 
     chapter("8",
         t("EdsDcf Studio prüft jede Datei beim Öffnen und nach jeder Änderung. Zu einem Befund bekommst du nicht nur die Meldung, sondern auch die Stelle in der Datei und den Weg zur Lösung.",
@@ -517,7 +518,7 @@ def read(b, chapter):
         b.legend(
             (t("Zahlen.", "Numbers."), t("Wie viele Dateien Fehler haben, nur Warnungen oder keine Befunde.", "How many files have errors, only warnings or no findings.")),
             (t("Fortschritt.", "Progress."), t("Während der Prüfung kannst du abbrechen und in anderen Ansichten weiterarbeiten.", "While the check runs you can cancel it, or go on working in other views.")),
-            (t("Nur Dateien mit Befunden.", "Only files with findings."), t("Blendet alles aus, was in Ordnung ist.", "Hides everything that is clean.")),
+            (t("Nur Dateien mit Befunden.", "Only files with findings."), t("Blendet alles aus, was keinen Befund hat und an keinem Netzwerkkonflikt beteiligt ist.", "Hides every file without findings that has no part in a network conflict.")),
             (t("Öffnen.", "Open."), t("Öffnet die Datei in einem Reiter, mit allen Befunden.", "Opens the file in a tab, with all its findings.")),
             (t("Bericht.", "Report."), t("Schreibt das Ergebnis aller Dateien in einen Bericht.", "Writes the result of all files to one report.")),
             (t("Anderer Ordner.", "Another folder."), t("Das Ordnersymbol wählt den nächsten Ordner.", "The folder icon picks the next folder."))),
@@ -820,8 +821,8 @@ def create(b, chapter):
             t("Ein <code>DEFSTRUCT</code> lässt sich nicht als Mitglied eines anderen wählen.", "A <code>DEFSTRUCT</code> cannot be chosen as the member of another one."),
             t("Bei älteren Dateien sind die Mitglieder manchmal <code>UNSIGNED8</code>. Dann stehen nur Datentypen zur Wahl, deren Index hineinpasst.", "In older files the members are sometimes <code>UNSIGNED8</code>. Then you can only choose data types whose index fits in."),
             t("Den Zähler in Subindex 0 führt das Programm mit.", "The application keeps the counter in sub-index 0 up to date.")),
-        b.note(t("<strong>Achtung beim Verschieben:</strong> Verschiebst du einen <code>DEFTYPE</code>, nennen die Mitglieder weiter seinen alten Index. Das Programm warnt hier nicht. Wähle den Datentyp der Mitglieder danach neu.",
-                 "<strong>Careful when moving:</strong> If you move a <code>DEFTYPE</code>, the members still name its old index. The application does not warn about this. Choose the data type of the members again afterwards.")))
+        b.note(t("<strong>Beim Verschieben:</strong> Verschiebst du einen <code>DEFTYPE</code>, nennen die Mitglieder und alle Objekte mit diesem Datentyp danach seinen neuen Index. Passt er nicht in ein <code>UNSIGNED8</code> oder gehört er zu einem Datentyp aus CiA 301, bleiben sie stehen, und das Programm meldet es.",
+                 "<strong>When moving:</strong> If you move a <code>DEFTYPE</code>, the members and every object with this data type name its new index afterwards. If it does not fit into an <code>UNSIGNED8</code> or belongs to a data type of CiA 301, they stay as they are and the application reports it.")))
 
     b.page(f'<h2 style="margin-top:0">{t("Objekte aus einer anderen Quelle einfügen", "Insert objects from another source")}</h2>',
         b.shot("insert", t("Objekte aus der Vorlage CiA 402 auswählen", "Choosing objects from the CiA 402 template"), box=(73, 94, 1167, 655), marks=[(1, "SourceBox", -.05, .5), (2, 238, 455), (3, "InsertButton", -.12, .5)]),

@@ -41,7 +41,37 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The licenses of the two typefaces, which are embedded. Those of the packages: AddPackageLicenses below. -->
+    <None Include="Assets\Fonts\OFL.txt" Link="Licenses\JetBrains Mono\OFL.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\website\fonts\OFL.txt" Link="Licenses\Inter\OFL.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="EdsDcfStudio.App.Tests" />
   </ItemGroup>
+
+  <!--
+    Puts the license and notice files of what is shipped into Licenses/ of the publish output, from the
+    packages themselves, so that they are those of the version in use. Skia, HarfBuzz and the .NET runtime
+    contain further components whose licenses ask for their text. Packages without such a file are
+    MIT-licensed; THIRD-PARTY-NOTICES.md has that text.
+  -->
+  <Target Name="AddPackageLicenses" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="ResolvePackageAssets;ResolveFrameworkReferences">
+    <ItemGroup>
+      <_ShippedPackageFile Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems)" />
+      <_ShippedPackage Include="@(_ShippedPackageFile->'%(NuGetPackageId)')" Version="%(_ShippedPackageFile.NuGetPackageVersion)" />
+      <_ShippedPackage Include="@(ResolvedRuntimePack->'%(NuGetPackageId)')" Version="%(ResolvedRuntimePack.NuGetPackageVersion)"
+                       Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <_LicensedPackage Include="@(_ShippedPackage->Distinct())">
+        <Folder>$(NuGetPackageRoot)$([System.String]::new('%(Identity)').ToLowerInvariant())/%(Version)/</Folder>
+      </_LicensedPackage>
+    </ItemGroup>
+    <ItemGroup>
+      <_LicenseFile Include="%(_LicensedPackage.Folder)LICENSE*;%(_LicensedPackage.Folder)License*;%(_LicensedPackage.Folder)THIRD-PARTY-NOTICES*;%(_LicensedPackage.Folder)ThirdPartyNotices*"
+                    Package="%(_LicensedPackage.Identity)" />
+      <ResolvedFileToPublish Include="@(_LicenseFile)" RelativePath="Licenses/%(_LicenseFile.Package)/%(Filename)%(Extension)"
+                             CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
 
 </Project>

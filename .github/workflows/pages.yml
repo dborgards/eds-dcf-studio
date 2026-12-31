@@ -9,6 +9,11 @@ on:
       - "docs/design/screenshots/**"
       - "docs/manual/*.pdf"
       - "eng/prepare-pages.py"
+      # The version these name is compared with the website's.
+      - "README.md"
+      - "docs/COMPARISON.md"
+      - "docs/ROADMAP.md"
+      - "docs/architecture/arc42.md"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
@@ -17,6 +22,11 @@ on:
       - "docs/design/screenshots/**"
       - "docs/manual/*.pdf"
       - "eng/prepare-pages.py"
+      # The version these name is compared with the website's.
+      - "README.md"
+      - "docs/COMPARISON.md"
+      - "docs/ROADMAP.md"
+      - "docs/architecture/arc42.md"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

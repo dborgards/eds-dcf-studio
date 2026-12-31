@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>Beispiele entdecken · temporäre Kopien</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>Beispiel</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>Eine temporäre Kopie. Beim Speichern wählst du einen festen Ort.</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>Identitätsfehler finden</value>
   </data>
@@ -647,10 +653,10 @@
     <value>Gerät</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>Ohne Speichern schließen?</value>
+    <value>Nicht gespeicherte Änderungen</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} enthält nicht gespeicherte Änderungen. Beim Schließen gehen sie verloren.</value>
+    <value>{0} enthält nicht gespeicherte Änderungen. Beim Schließen ohne Speichern gehen sie verloren.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Ohne Speichern schließen</value>
@@ -935,7 +941,7 @@
     <value>Nur Warnungen</value>
   </data>
   <data name="Folder_FilesClean" xml:space="preserve">
-    <value>In Ordnung</value>
+    <value>Ohne Befund</value>
   </data>
   <data name="Folder_FilesUnreadable" xml:space="preserve">
     <value>Nicht lesbar</value>
@@ -1030,6 +1036,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – Dateien: {1}, Fehler: {2}, Warnungen: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – Dateien: {1}, Fehler: {2}, Warnungen: {3}, Netzwerkkonflikte: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Prüfung von {0} abgebrochen – {1} von {2} Dateien geprüft</value>
   </data>
@@ -1101,6 +1110,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Ausgeschlossen</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Konflikte</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Netzwerkkonflikt</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Durch die Projektkonfiguration {0} ausgeschlossen; nicht geprüft</value>
@@ -3436,6 +3451,9 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   <data name="Network_Rates" xml:space="preserve">
     <value>Unterschiedliche Bitraten: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>DCF und XDC von Knoten {0} widersprechen sich</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Übersicht</value>
   </data>
@@ -3630,5 +3648,44 @@ Speichere sie unter einem anderen Namen, dann hast du beide Fassungen nebeneinan
   </data>
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} ist geöffnet. Die Dateien daneben sind noch nicht lesbar, deshalb bleiben die zugehörige EDS und die Projektregeln (edsdcf-check.json) unberücksichtigt: Datei › {1}</value>
+  </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>PDOs als DBC exportieren…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC (CAN-Datenbank)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN Datenbank Vector CANalyzer CANoe PCAN Trace Signale</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>DBC-Datei geschrieben: {0}. PDOs darin: {1}, weggelassen: {2}.</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: Kein PDO von {0} ist mit CAN-Identifier und vollständigem Mapping in Gebrauch.</value>
+  </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: {0} und {1} widersprechen sich. Entfernen Sie die nicht maßgebliche Datei aus dem Ordner und prüfen Sie ihn erneut.</value>
+  </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: {0} hat sich seit der Prüfung des Ordners geändert. Prüfen Sie den Ordner erneut.</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>DBC-Datei nicht geschrieben: {0} muss auf .dbc enden</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>Node-ID für die DBC-Datei</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>In einer DBC-Datei stehen feste CAN-Identifier, aber {0} hat keine Node-ID. Welche hat das Gerät am Bus?</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>Netzwerk als DBC exportieren…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>Im Ordner sind keine zwei konfigurierten Geräte eines Netzwerks</value>
   </data>
 </root>

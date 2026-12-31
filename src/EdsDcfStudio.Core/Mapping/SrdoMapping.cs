@@ -61,7 +61,13 @@ public static class SrdoMapping
             return SrdoMappingRefusal.Compact;
         }
 
-        return document.Configuration is not null && (PdoMapping.IsReadOnly(parameter.SubObjects[0]) || PdoMapping.Slots(parameter).Any(PdoMapping.IsReadOnly))
+        // The object may have become another one since the SRDO was read, a VAR without sub-objects for example.
+        if (!parameter.SubObjects.TryGetValue(0, out CanOpenSubObject? number))
+        {
+            return SrdoMappingRefusal.NoMapping;
+        }
+
+        return document.Configuration is not null && (PdoMapping.IsReadOnly(number) || PdoMapping.Slots(parameter).Any(PdoMapping.IsReadOnly))
             ? SrdoMappingRefusal.Fixed
             : SrdoMappingRefusal.None;
     }

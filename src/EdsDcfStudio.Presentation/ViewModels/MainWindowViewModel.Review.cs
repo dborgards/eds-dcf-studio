@@ -16,6 +16,9 @@ public sealed partial class MainWindowViewModel
             return null;
         }
 
+        // The EDS or the project configuration may have come or changed since the last check, without the
+        // document taking part: the report names what it was checked against now.
+        tab.Validate();
         DateTimeOffset when = _time.GetUtcNow();
         ValidationReport validation = tab.CreateReport(_about.Version, when);
         var english = new Localizer(CultureInfo.GetCultureInfo("en"));

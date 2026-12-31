@@ -16,6 +16,11 @@ public static partial class MarkdownReportWriter
         text.Append("# Validation report: ").Append(Escape(report.FileName)).Append("\n\n");
 
         text.Append("- **File:** ").Append(Escape(report.FilePath ?? report.FileName)).Append('\n');
+        if (report.DraftText is { } draft)
+        {
+            text.Append("- **State:** ").Append(draft).Append('\n');
+        }
+
         text.Append("- **Format:** ").Append(report.FormatName).Append('\n');
         text.Append("- **Device profile:** ").Append(Escape(report.ProfileStatus)).Append('\n');
         text.Append("- **Checks:** ").Append(string.Join(", ", report.ChecksRun)).Append('\n');
@@ -72,8 +77,9 @@ public static partial class MarkdownReportWriter
 
     /// <summary>
     /// Makes text safe for a Markdown table cell or line: backslash, backtick, <c>*</c>, <c>_</c>
-    /// and <c>|</c> are escaped, <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> become entities (so that
-    /// no HTML gets through), and line breaks become <c>&lt;br&gt;</c>.
+    /// and <c>|</c> are escaped, <c>]</c> before <c>(</c> as well (so that no link or picture comes out
+    /// of it), <c>&amp;</c>, <c>&lt;</c> and <c>&gt;</c> become entities (so that no HTML gets through),
+    /// and line breaks become <c>&lt;br&gt;</c>.
     /// </summary>
     public static string Escape(string text)
     {
@@ -86,6 +92,7 @@ public static partial class MarkdownReportWriter
             switch (c)
             {
                 case '\\' or '`' or '*' or '_' or '|':
+                case ']' when i + 1 < text.Length && text[i + 1] == '(':
                     escaped.Append('\\').Append(c);
                     break;
                 case '&':

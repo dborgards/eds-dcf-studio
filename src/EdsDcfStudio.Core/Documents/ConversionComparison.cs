@@ -137,7 +137,8 @@ internal static partial class ConversionComparison
         return (kind, first, second);
     }
 
-    [GeneratedRegex("^(?<index>[0-9A-F]{4})(sub(?<sub>[0-9A-F]+))?(Value|Name|Denotation|ObjectLinks)?$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
+    // The library writes the index without leading zeros: [40] is the DEFSTRUCT at 0x0040.
+    [GeneratedRegex("^(?<index>[0-9A-F]{1,4})(sub(?<sub>[0-9A-F]+))?(Value|Name|Denotation|ObjectLinks)?$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
     private static partial Regex ObjectSection();
 
     private static (ushort? Index, byte? SubIndex) AddressOf(string section)

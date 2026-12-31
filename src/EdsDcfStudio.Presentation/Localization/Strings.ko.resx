@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>예제 살펴보기 · 임시 복사본</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>예제</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>임시 사본입니다. 저장할 때 보관할 위치를 선택합니다.</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>식별 정보 불일치 찾기</value>
   </data>
@@ -647,10 +653,10 @@
     <value>장치</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>저장하지 않고 닫으시겠습니까?</value>
+    <value>저장되지 않은 변경 사항</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0}에 저장되지 않은 변경 사항이 있습니다. 지금 닫으면 사라집니다.</value>
+    <value>{0}에 저장되지 않은 변경 사항이 있습니다. 저장하지 않고 닫으면 사라집니다.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>저장하지 않고 닫기</value>
@@ -1030,6 +1036,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0} – 파일: {1}, 오류: {2}, 경고: {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0} – 파일: {1}, 오류: {2}, 경고: {3}, 네트워크 충돌: {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>{0} 검증이 취소됨 – {2}개 중 {1}개 파일 검증</value>
   </data>
@@ -1101,6 +1110,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>제외됨</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>충돌</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>네트워크 충돌</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>프로젝트 구성 {0}에 의해 제외됨. 검사하지 않음</value>
@@ -3436,6 +3451,9 @@
   <data name="Network_Rates" xml:space="preserve">
     <value>비트 전송률 불일치: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>노드 {0}의 DCF와 XDC가 서로 모순됩니다</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>개요</value>
   </data>
@@ -3630,5 +3648,44 @@
   </data>
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0}을(를) 열었습니다. 같은 폴더의 파일은 아직 읽을 수 없으므로 해당 EDS와 프로젝트 규칙(edsdcf-check.json)은 고려되지 않습니다: 파일 › {1}</value>
+  </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>PDO를 DBC로 내보내기…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC(CAN 데이터베이스)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN 데이터베이스 Vector CANalyzer CANoe PCAN 트레이스 신호</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>DBC 파일을 저장했습니다: {0}. 포함된 PDO: {1}, 제외됨: {2}.</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: {0}에 CAN 식별자와 완전한 매핑을 가진 사용 중인 PDO가 없습니다.</value>
+  </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: {0}과(와) {1}이(가) 서로 모순됩니다. 기준이 아닌 파일을 폴더에서 빼고 다시 검증하세요.</value>
+  </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: 폴더를 검증한 뒤 {0} 파일이 변경되었습니다. 폴더를 다시 검증하세요.</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>DBC 파일을 저장하지 않았습니다: {0}의 확장자는 .dbc여야 합니다</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>DBC 파일의 Node-ID</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>DBC 파일의 CAN 식별자는 고정된 값이지만 {0}에는 Node-ID가 없습니다. 버스에서 장치의 Node-ID는 무엇입니까?</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>계속</value>
+  </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>네트워크를 DBC로 내보내기…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>폴더에 같은 네트워크의 구성된 장치가 두 개 이상 없습니다</value>
   </data>
 </root>

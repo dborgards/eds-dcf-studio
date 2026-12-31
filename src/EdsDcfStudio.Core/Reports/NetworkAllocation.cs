@@ -72,9 +72,8 @@ public sealed class NetworkAllocation
             throw new ArgumentOutOfRangeException(nameof(format));
         }
 
-        static string Safe(string value) => value.TrimStart() is ['=' or '+' or '-' or '@', ..] ? "'" + value : value;
         var table = Table(Rows);
         return "\uFEFF" + string.Concat(table.Rows.Prepend([.. table.Heads])
-            .Select(row => ObjectRowFormat.Csv(row.Select(Safe)) + "\r\n"));
+            .Select(row => ObjectRowFormat.Csv(row.Select(SpreadsheetText.Of)) + "\r\n"));
     }
 }

@@ -35,6 +35,7 @@ The code is in `EdsDcfStudio.Core/Reports`: `ValidationReport` and `ReportFindin
 | Fact | Meaning |
 | --- | --- |
 | file name, full path | The path is absent for a new document that has no file yet |
+| draft | Whether the document has changes that are not in its file, or has no file: the findings are then not those of the file. HTML, Markdown and PDF say it as *State*, right below the file, and only then |
 | format | `EDS`, `DCF`, `XDD` or `XDC` |
 | device profile | The profile the file declares (`CiA 401`), whether EdsDcfNet has rules for it, and whether the profile check ran |
 | checks | `model validation` always; `text validation` for EDS and DCF; `CAN-IDs` for XDD and XDC, where it is not part of the text validation; `device profile` when the option is on; `reader diagnostics` when the option is on (EDS and DCF only); `EDS (device.eds)` or `XDD (device.xdd)` when a DCF or XDC was checked against the file it is based on |
@@ -61,7 +62,7 @@ not there.
   "schemaVersion": 1,
   "tool": { "name": "EdsDcf Studio", "version": "0.4.0" },
   "generatedAt": "2026-12-21T09:30:15Z",
-  "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF" },
+  "document": { "fileName": "node.dcf", "filePath": "/home/me/node.dcf", "format": "DCF", "unsavedChanges": false },
   "profile": { "declared": 401, "name": "CiA 401", "hasRules": true, "checked": true },
   "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false, "dataSheet": true },
   "dataSheetPath": "/home/me/device.eds",
@@ -90,6 +91,7 @@ not there.
 
 | Property | Type | Notes |
 | --- | --- | --- |
+| `document.unsavedChanges` | bool | The findings are those of the document as edited, not of the file; always true without a file, always false in a folder report |
 | `profile.declared` | number or null | The lower 16 bits of the device type (object 1000h): `401` for CiA 401; null for none |
 | `profile.hasRules` | bool | EdsDcfNet has a rule set for the declared profile |
 | `profile.checked` | bool | The profile check ran and there were rules for the profile |
@@ -128,7 +130,7 @@ reflection).
 | `results[].properties.origin` | `model`, `text`, `profile`, `reader` or `datasheet` |
 | `artifacts[0].location.uri` | the same URI |
 | `invocations[0]` | `executionSuccessful: true` and `endTimeUtc` = the report's time |
-| `properties` of the run | `format`, when declared `deviceProfile`, when a DCF or XDC was checked against its EDS or XDD `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
+| `properties` of the run | `format`, `unsavedChanges`, when declared `deviceProfile`, when a DCF or XDC was checked against its EDS or XDD `dataSheetPath`, and when a configuration was found `projectConfiguration`: `path`, `status` (`applied` or `invalid`), `error` (invalid only), `excludesFile`, and `ruleChanges` as an object of rule code to `none`, `error` or `warning` |
 
 **The URI.** A document with a file gets the file URI of its full path, escaped by .NET's `Uri`:
 `/home/me/Meine Geräte/node #1.dcf` becomes `file:///home/me/Meine%20Ger%C3%A4te/node%20%231.dcf`
@@ -147,7 +149,7 @@ with its `id` only.
 Both show the same: heading, the facts (file, format, device profile, checks, the project configuration and its rule changes when one was found, tool, time), a
 summary line (`2 errors, 1 warning.`, or `No findings.`) and a table with severity, rule (code and
 title), location, line, message and reference. Everything that comes from the file is made safe:
-in Markdown `\`, `` ` ``, `*`, `_` and `|` are escaped, `&`, `<` and `>` become entities and line
+in Markdown `\`, `` ` ``, `*`, `_`, `|` and the `]` of a link are escaped, `&`, `<` and `>` become entities and line
 breaks become `<br>` so that a cell stays on one line; in HTML every text is encoded with
 `WebUtility.HtmlEncode`. The HTML declares a Content-Security-Policy that allows inline style and
 nothing else.
@@ -192,12 +194,13 @@ What a folder report holds:
   was found invalid is named with the reason; the files below it were checked without it.
 - The **networks** among the files ([ADR 0045](decisions/0045-devices-of-a-folder-as-a-network.md)): which
   configurations were compared with each other, and the node-IDs and CAN-IDs that several of them use. A
-  conflict belongs to no single file and is counted neither in the totals nor in the state of a file.
+  conflict belongs to no single file. It is not among the errors and warnings and not in the state of a file; the
+  summary counts the conflicts by themselves.
 - The target is never an open document and never one of the device files the scan read.
 
 **Markdown and HTML** show the facts (folder, checks, tool, time, skipped folders, "cancelled" when
 it was), a summary line (`5 files: 1 with errors, 1 with warnings only, 1 clean, 2 unreadable. 3
-errors, 4 warnings.`; `, 1 excluded` follows the unreadable count when files were excluded), one
+errors, 4 warnings.`; `, 1 excluded` follows the unreadable count when files were excluded, ` 1 network conflict.` the whole line when there are any), one
 "Project configuration" fact for each configuration file that was used, a table with one row per file (file, format, device profile, errors,
 warnings, state) and then one section for every file that has findings or could not be read, with
 the findings table of the single report. Between the two, *Devices in the same network* lists the
@@ -219,7 +222,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
   "checks": { "model": true, "text": true, "canIds": true, "profile": true, "readerDiagnostics": false },
   "summary": {
     "files": 5, "filesWithErrors": 1, "filesWithWarningsOnly": 1, "cleanFiles": 1,
-    "unreadableFiles": 2, "excludedFiles": 0, "errors": 3, "warnings": 4
+    "unreadableFiles": 2, "excludedFiles": 0, "errors": 3, "warnings": 4, "networkConflicts": 1
   },
   "projectConfigurations": [
     { "path": "/home/me/devices/edsdcf-check.json", "status": "applied", "error": null, "files": 5 }
@@ -263,10 +266,10 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `folder.complete` | bool | `false` when the scan was cancelled |
 | `folder.skippedFolders` | number | Subfolders that were not entered: links (never followed) and folders that may not be read |
 | `checks.*` | bool | What ran on EDS and DCF files; `profile`, `readerDiagnostics` and `dataSheet` follow the options of the run |
-| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read |
+| `summary.*` | number | `files` = `filesWithErrors` + `filesWithWarningsOnly` + `cleanFiles` + `unreadableFiles` + `excludedFiles`; `errors` and `warnings` add up the findings of the files that were read; `networkConflicts` counts the conflicts between files, which are in none of the other numbers |
 | `projectConfigurations[]` | `{ path, status, error, files }` | The configuration files that judged files of the scan, ordered by path; `status` is `"applied"` or `"invalid"`, `files` the number of files it covered |
-| `networks[]` | `{ netNumber, devices, conflicts }` | The configurations taken for one network, two or more, whatever subfolders they are in; `netNumber` is 0 when the files state none |
-| `networks[].conflicts[]` | `{ kind, value, places }` | `kind` is `"nodeId"` (`value` decimal) or `"canId"` (`value` hexadecimal) or `"bitRate"` (distinct kbit/s values, per-file rates in `location`); each place has the `path` of the file and the `location` of the COB-ID, `null` for a node-ID |
+| `networks[]` | `{ netNumber, devices, conflicts }` | The configurations taken for one network, two or more or one whose DCF and XDC contradict each other, whatever subfolders they are in; `netNumber` is 0 when the files state none |
+| `networks[].conflicts[]` | `{ kind, value, places }` | `kind` is `"nodeId"` (`value` decimal) or `"canId"` (`value` hexadecimal) or `"bitRate"` (distinct kbit/s values, per-file rates in `location`) or `"variants"` (a DCF and an XDC of one device that contradict each other: `value` is the node-ID, `location` what that file says and at least one of the others does not); each place has the `path` of the file and the `location` of the COB-ID, `null` for a node-ID |
 | `files[].path` | string | Relative to the folder, `/` separated, ordinal order |
 | `files[].status` | `"clean"`, `"warnings"`, `"errors"`, `"unreadable"`, `"excluded"` | |
 | `files[]` (read) | | `document`, `profile`, `checks`, `summary`, `findings` as in the single-file shape |
@@ -284,7 +287,7 @@ shape above (`document`, `profile`, `checks`, `summary`, `findings`) next to its
 | `results[].locations[0].physicalLocation.artifactLocation` | The same relative `uri`, `uriBaseId` `SCANROOT`, and `index` into `artifacts` |
 | `results[]` of a finding | As in the single-file mapping: `ruleId`, `ruleIndex`, `level`, `message`, `region.startLine`, `logicalLocations`, `properties.origin` |
 | `results[]` of an unreadable file | `ruleId` `FOLDER-MALFORMED` (not a valid device description) or `FOLDER-UNREADABLE` (I/O error), level `error`, the reason as the message, no region. Such rules come after the rules of the findings in `driver.rules` |
-| `results[]` of a conflict in a network | `ruleId` `NETWORK-NODE-ID` or `NETWORK-CAN-ID` or `NETWORK-BIT-RATE`, level `error`, one result for each file that takes part; the message names up to five of the others |
+| `results[]` of a conflict in a network | `ruleId` `NETWORK-NODE-ID`, `NETWORK-CAN-ID`, `NETWORK-BIT-RATE` or `NETWORK-VARIANTS`, level `error`, one result for each file that takes part; the message names up to five of the others |
 | `invocations[0].executionSuccessful` | `false` when the scan was cancelled |
 | `artifacts[i].properties` of an excluded file | `excludedByProjectConfiguration: true`; the file has no result |
 | `properties` of the run | `scanComplete`, `skippedFolders`, `excludedFiles` and `projectConfigurations`: an array of `path`, `status` (`applied` or `invalid`), `error` (invalid only) and `files` |
@@ -370,6 +373,26 @@ format)` picks the writer. It holds what the view shows, as two tables:
 
 Findings are not part of it; they are in the validation report.
 
+## CAN database (DBC)
+
+The PDO view, the export menu and the search write the PDOs of a document as a **DBC file**, with which a
+bus analyser shows the values of a trace by name. The model is `DbcFile`
+([ADR 0060](decisions/0060-dbc-export.md)):
+
+- **Messages:** every PDO that is switched on and has a CAN identifier and a complete mapping of up to
+  64 bits, as `<device>_<node-ID>_TPDO1`. The comment of the file names the others with the reason.
+- **Signals:** every mapped object as `<name>_<index>_<sub-index>`, up to 32 characters, with sign or REAL,
+  and with factor, offset and unit where the file states them. The comment has the full name.
+- **Node-ID:** that of the DCF or XDC. For an EDS or XDD the application asks for one.
+
+The folder view writes one file for all configured devices of a network
+([ADR 0061](decisions/0061-dbc-of-a-network.md)). A frame that one device sends and others receive is one
+message of the sender, and the others are the receivers of its signals. A network with a DCF and an XDC of one
+device that contradict each other is not exported until one of them is out of the folder, and one whose files
+have other network numbers, node-IDs, bit rates, CAN-IDs or PDO mappings than at the validation not until the folder is validated again.
+
+The file is in Windows-1252, as the tools expect.
+
 ## Safety parameters
 
 The SRDO view can write the safety-relevant parameters of a document for its documentation, as **HTML,
@@ -400,7 +423,8 @@ are, with a note in the facts.
   columns are the same for every format. It is comma-separated with CR LF (RFC 4180) and, unlike the
   other reports, starts with a UTF-8 byte-order mark, because spreadsheets take a file without one
   for the character set of the system.
-- Values stand as the file writes them, `$NODEID` expressions included.
+- Values stand as the file writes them, `$NODEID` expressions included. In the CSV, text that a spreadsheet would
+  take for a formula (`=`, `+`, `-` or `@` in front, unless it is a number) gets an apostrophe before it.
 
 ## Project configuration
 

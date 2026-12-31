@@ -100,8 +100,25 @@ public sealed partial class FolderRowViewModel : ObservableObject
     /// <summary><see langword="true"/> for a file with errors, or one that could not be read.</summary>
     public bool IsErrorState => Status is FolderFileStatus.Errors or FolderFileStatus.Unreadable;
 
-    /// <summary><see langword="true"/> for a file with warnings and no errors.</summary>
-    public bool IsWarningState => Status == FolderFileStatus.WarningsOnly;
+    /// <summary><see langword="true"/> for a file with warnings and no errors, or with nothing but a network conflict.</summary>
+    public bool IsWarningState => Status == FolderFileStatus.WarningsOnly || (Status == FolderFileStatus.Clean && IsInConflict);
+
+    /// <summary><see langword="true"/> for a file that conflicts with another device of its network, which is no finding of its own.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWarningState))]
+    public partial bool IsInConflict { get; private set; }
+
+    /// <summary><see langword="true"/> for a file there is something to say about: a finding, a failure or a conflict.</summary>
+    public bool IsNoteworthy => HasFindings || IsInConflict;
+
+    internal void SetInConflict(bool value, ILocalizer localizer)
+    {
+        if (IsInConflict != value)
+        {
+            IsInConflict = value;
+            Relocalize(localizer);
+        }
+    }
 
     /// <summary><see langword="true"/> for a file that has findings or could not be read; an excluded file was not checked and has none.</summary>
     public bool HasFindings => Status is not (FolderFileStatus.Clean or FolderFileStatus.Excluded);
@@ -140,7 +157,7 @@ public sealed partial class FolderRowViewModel : ObservableObject
         _counts = ErrorCount + WarningCount > 0 ? localizer.Format("Issues_Summary", ErrorCount, WarningCount) : string.Empty;
         StateText = localizer[Status switch
         {
-            FolderFileStatus.Clean => "Folder_FilesClean",
+            FolderFileStatus.Clean => IsInConflict ? "Folder_StateConflict" : "Folder_FilesClean",
             FolderFileStatus.WarningsOnly => "Problems_Warnings",
             FolderFileStatus.Errors => "Problems_Errors",
             FolderFileStatus.Excluded => "Folder_FilesExcluded",
@@ -208,6 +225,7 @@ public sealed partial class NetworkConflictViewModel : ObservableObject
         {
             NetworkConflictKind.NodeId => "Network_SameNodeId",
             NetworkConflictKind.BitRate => "Network_Rates",
+            NetworkConflictKind.Variants => "Network_Variants",
             _ => "Network_SameIdentifier",
         }, _conflict.Number);
         int more = _conflict.Places.Count - Places.Count;
@@ -352,6 +370,13 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasNetworks))]
     public partial string NetworkText { get; private set; }
 
+    /// <summary>The networks of two devices or more; empty until the run has ended.</summary>
+    internal IReadOnlyList<FolderNetwork> Networks { get; private set; } = [];
+
+    /// <summary>The DCF and XDC files of the run, those that are no node of a network included. What the project configuration excludes is not among them.</summary>
+    internal IReadOnlyList<FolderFileResult> Configurations
+        => [.. _all.Select(r => r.Result).Where(r => !r.IsExcluded && r.Format is (DeviceDescriptionFormat.Dcf or DeviceDescriptionFormat.Xdc))];
+
     /// <summary><see langword="true"/> when devices of one network were compared.</summary>
     public bool HasNetworks => NetworkText.Length > 0;
 
@@ -362,7 +387,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     /// <summary><see langword="true"/> when subfolders were not entered.</summary>
     public bool HasSkipped => _skippedFolders > 0;
 
-    /// <summary>Show only the files that have findings or could not be read.</summary>
+    /// <summary>Show only the files that have findings, could not be read or are part of a network conflict.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNoMatches))]
     public partial bool OnlyWithFindings { get; set; }
@@ -426,7 +451,10 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
             State = FolderRunState.Completed;
             SetProgress(l => l.Format("Folder_Done", _all.Count));
             FolderTotals totals = Totals;
-            status = l => l.Format("Status_FolderValidated", FolderName, totals.Files, totals.Errors, totals.Warnings);
+            int conflicts = Conflicts.Count;
+            status = l => conflicts == 0
+                ? l.Format("Status_FolderValidated", FolderName, totals.Files, totals.Errors, totals.Warnings)
+                : l.Format("Status_FolderValidatedNetwork", FolderName, totals.Files, totals.Errors, totals.Warnings, conflicts);
         }
         catch (OperationCanceledException)
         {
@@ -524,7 +552,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
         Totals = FolderTotals.Of(_all.Select(r => r.Result));
         SetConfigurations(ProjectConfigurationUse.Of(_all.Select(r => r.Result)));
         SetProgress(ValidatingText);
-        if (!OnlyWithFindings || row.HasFindings)
+        if (!OnlyWithFindings || row.IsNoteworthy)
         {
             Rows.Add(row);
         }
@@ -534,7 +562,7 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
 
     private void ApplyFilter()
     {
-        Rows.ReplaceAll(OnlyWithFindings ? _all.Where(r => r.HasFindings) : _all);
+        Rows.ReplaceAll(OnlyWithFindings ? _all.Where(r => r.IsNoteworthy) : _all);
         if (SelectedRow is { } chosen && !Rows.Contains(chosen))
         {
             SelectedRow = null;
@@ -563,9 +591,21 @@ public sealed partial class FolderSummaryViewModel : ObservableObject
     private void SetNetworks(IReadOnlyList<FolderNetwork> networks)
     {
         HasAssignments = _all.Any(r => r.Result.Assignments.Count != 0);
+        Networks = networks;
         _devices = networks.Sum(n => n.Nodes.Count);
         Conflicts = [.. networks.SelectMany(n => n.Conflicts).Select(c => new NetworkConflictViewModel(c, _localizer))];
         NetworkText = RenderNetworks();
+        HashSet<string> involved = [.. networks.SelectMany(n => n.Conflicts).SelectMany(c => c.Places).Select(p => p.Node.File.FullPath)];
+        foreach (FolderRowViewModel row in _all)
+        {
+            row.SetInConflict(involved.Contains(row.Result.File.FullPath), _localizer);
+        }
+
+        // Known only at the end, when the rows stand already.
+        if (OnlyWithFindings && involved.Count > 0)
+        {
+            ApplyFilter();
+        }
     }
 
     private string RenderNetworks()

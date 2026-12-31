@@ -59,6 +59,7 @@ public static class JsonReportWriter
         json.WriteString("fileName", report.FileName);
         WriteNullable(json, "filePath", report.FilePath);
         json.WriteString("format", report.FormatName);
+        json.WriteBoolean("unsavedChanges", report.IsUnsaved);
         json.WriteEndObject();
 
         json.WriteStartObject("profile");

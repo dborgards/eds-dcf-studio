@@ -12,6 +12,12 @@
   <data name="Demo_Title" xml:space="preserve">
     <value>Ejemplos · copias temporales</value>
   </data>
+  <data name="Demo_Badge" xml:space="preserve">
+    <value>Ejemplo</value>
+  </data>
+  <data name="Demo_BadgeHint" xml:space="preserve">
+    <value>Una copia temporal. Al guardar se elige un lugar permanente.</value>
+  </data>
   <data name="Demo_Invalid" xml:space="preserve">
     <value>Detectar el error de identidad</value>
   </data>
@@ -647,10 +653,10 @@
     <value>Dispositivo</value>
   </data>
   <data name="Confirm_CloseUnsaved_Title" xml:space="preserve">
-    <value>¿Cerrar sin guardar?</value>
+    <value>Cambios sin guardar</value>
   </data>
   <data name="Confirm_CloseUnsaved_Text" xml:space="preserve">
-    <value>{0} tiene cambios sin guardar. Si lo cierra ahora, se perderán.</value>
+    <value>{0} tiene cambios sin guardar. Si lo cierra sin guardar, se perderán.</value>
   </data>
   <data name="Confirm_CloseUnsaved_Action" xml:space="preserve">
     <value>Cerrar sin guardar</value>
@@ -1030,6 +1036,9 @@
   <data name="Status_FolderValidated" xml:space="preserve">
     <value>{0}: archivos {1}, errores {2}, advertencias {3}</value>
   </data>
+  <data name="Status_FolderValidatedNetwork" xml:space="preserve">
+    <value>{0}: archivos {1}, errores {2}, advertencias {3}, conflictos de red {4}</value>
+  </data>
   <data name="Status_FolderCancelled" xml:space="preserve">
     <value>Validación de {0} cancelada: {1} de {2} archivos comprobados</value>
   </data>
@@ -1101,6 +1110,12 @@
   </data>
   <data name="Folder_FilesExcluded" xml:space="preserve">
     <value>Excluidos</value>
+  </data>
+  <data name="Folder_NetworkConflicts" xml:space="preserve">
+    <value>Conflictos</value>
+  </data>
+  <data name="Folder_StateConflict" xml:space="preserve">
+    <value>Conflicto de red</value>
   </data>
   <data name="Folder_ExcludedBy" xml:space="preserve">
     <value>Excluido por la configuración del proyecto {0}; no se comprueba</value>
@@ -3436,6 +3451,9 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   <data name="Network_Rates" xml:space="preserve">
     <value>Velocidades distintas: {0} kbit/s</value>
   </data>
+  <data name="Network_Variants" xml:space="preserve">
+    <value>El DCF y el XDC del nodo {0} se contradicen</value>
+  </data>
   <data name="View_Overview" xml:space="preserve">
     <value>Resumen</value>
   </data>
@@ -3630,5 +3648,44 @@ Guárdelos con otro nombre para tener las dos versiones.</value>
   </data>
   <data name="Status_FolderNotAllowed" xml:space="preserve">
     <value>{0} está abierto. Los archivos contiguos aún no se pueden leer, por lo que no se tienen en cuenta su EDS ni las reglas del proyecto (edsdcf-check.json): Archivo › {1}</value>
+  </data>
+  <data name="Palette_ExportDbc" xml:space="preserve">
+    <value>Exportar los PDO como DBC…</value>
+  </data>
+  <data name="Export_Dbc" xml:space="preserve">
+    <value>DBC (base de datos CAN)…</value>
+  </data>
+  <data name="Find_Dbc" xml:space="preserve">
+    <value>CAN base de datos Vector CANalyzer CANoe PCAN traza señales</value>
+  </data>
+  <data name="Status_DbcExported" xml:space="preserve">
+    <value>Archivo DBC escrito: {0}. PDO incluidos: {1}, omitidos: {2}.</value>
+  </data>
+  <data name="Status_DbcEmpty" xml:space="preserve">
+    <value>Archivo DBC no escrito: ningún PDO de {0} está en uso con un identificador CAN y un mapeo completo.</value>
+  </data>
+  <data name="Status_DbcVariants" xml:space="preserve">
+    <value>Archivo DBC no escrito: {0} y {1} se contradicen. Retire de la carpeta el que no sea válido y vuelva a validarla.</value>
+  </data>
+  <data name="Status_DbcChanged" xml:space="preserve">
+    <value>Archivo DBC no escrito: {0} ha cambiado desde la validación de la carpeta. Vuelva a validar la carpeta.</value>
+  </data>
+  <data name="Status_DbcFormatUnknown" xml:space="preserve">
+    <value>Archivo DBC no escrito: {0} debe terminar en .dbc</value>
+  </data>
+  <data name="Dbc_NodeId_Title" xml:space="preserve">
+    <value>Node-ID para el archivo DBC</value>
+  </data>
+  <data name="Dbc_NodeId_Text" xml:space="preserve">
+    <value>Un archivo DBC contiene identificadores CAN fijos, pero {0} no tiene Node-ID. ¿Cuál tiene el dispositivo en el bus?</value>
+  </data>
+  <data name="Dbc_NodeId_Action" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="Palette_ExportNetworkDbc" xml:space="preserve">
+    <value>Exportar la red como DBC…</value>
+  </data>
+  <data name="Reason_NoNetwork" xml:space="preserve">
+    <value>La carpeta no contiene dos dispositivos configurados de una misma red</value>
   </data>
 </root>

@@ -198,7 +198,8 @@ public static class ObjectStructure
     /// Whether the object can be moved to another index: not one of the mandatory objects 1000h,
     /// 1001h and 1018h, and without sections of the file that would not go with it. The library
     /// writes the sections of the object anew under the new index, and of those it keeps as raw text
-    /// only <c>[xxxxObjectLinks]</c> with nothing but the links
+    /// only <c>[xxxxObjectLinks]</c> with nothing but the links. The model of a DCF does not hold that
+    /// text, so the file is asked whether the library has read every link of it
     /// (docs/decisions/0017-object-lists-and-structure-changes.md).
     /// </summary>
     public static bool CanMoveObject(DeviceDocument document, ushort index)
@@ -206,14 +207,15 @@ public static class ObjectStructure
         ArgumentNullException.ThrowIfNull(document);
         return !MandatoryIndexes.Contains(index)
             && document.ObjectDictionary.Objects.TryGetValue(index, out CanOpenObject? moved)
-            && SectionsOf(document).Where(s => BelongsTo(s.Key, index)).All(s => IsWrittenFromObject(s.Key, s.Value, moved));
+            && SectionsOf(document).Where(s => BelongsTo(s.Key, index)).All(s => IsWrittenFromObject(s.Key, s.Value, moved))
+            && (document.Format != DeviceDescriptionFormat.Dcf || ObjectLinkList.CanEdit(document, moved));
     }
 
     /// <summary>
     /// Moves the object at <paramref name="index"/> with everything it says to
     /// <paramref name="newIndex"/>: it leaves the dictionary, the lists and the sections of the file
     /// as <see cref="RemoveObject"/> does, and a copy is added as <see cref="AddObject"/> does.
-    /// PDO mapping entries and object links that name the old index follow, as part of the same
+    /// PDO mapping entries, members of a DEFSTRUCT, data types and object links that name the old index follow, as part of the same
     /// change; <see cref="StructureChange.ReferencesFollowed"/> counts them.
     /// </summary>
     /// <exception cref="InvalidOperationException">The object cannot be moved; see <see cref="CanMoveObject"/>.</exception>

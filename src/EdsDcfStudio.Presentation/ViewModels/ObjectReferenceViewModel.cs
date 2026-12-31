@@ -1,4 +1,5 @@
 using System.Globalization;
+using EdsDcfNet;
 using EdsDcfStudio.Core.Objects;
 
 namespace EdsDcfStudio.Presentation.ViewModels;
@@ -87,6 +88,7 @@ public sealed class ObjectReferenceViewModel
             ObjectReferenceKind.PdoMapping => Numbered("TPDO", index - 0x1A00),
             ObjectReferenceKind.SrdoMapping => Numbered("SRDO", index - 0x1381),
             ObjectReferenceKind.ScannerList or ObjectReferenceKind.DispatchingList => "MPDO",
+            ObjectReferenceKind.StructureMember => ObjectDescriptions.ObjectType(CanOpenObjectType.DefStruct),
             _ => null,
         };
 

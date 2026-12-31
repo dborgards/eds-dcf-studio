@@ -1,7 +1,9 @@
 using System.Text.Json;
+using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfStudio.Core.Documents;
 using EdsDcfStudio.Core.Reports;
+using EdsDcfStudio.Core.Templates;
 using EdsDcfStudio.Core.Validation;
 
 namespace EdsDcfStudio.Core.Tests.Reports;
@@ -205,5 +207,86 @@ public sealed class DeviceReviewTests
         result.Decision.Should().Be("Rework required");
         result.Render(ReviewExport.Device, ReportFormat.Html).Should().Contain("&lt;target&gt;").And.Contain("PDO001");
         result.Document(ReviewExport.Supplier).ShouldSayWhat(result.Render(ReviewExport.Supplier, ReportFormat.Markdown));
+    }
+
+    // What the application does for a file that is opened: every check on, the catalogue as shipped.
+    private static async Task<DeviceReview> ReviewOfFileAsync(string text, string name = "device.eds")
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            string path = Path.Join(folder.FullName, name);
+            await File.WriteAllTextAsync(path, text, TestContext.Current.CancellationToken);
+            var service = new DeviceDocumentService();
+            DeviceDocument doc = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            SourceValidationOptions options = SourceValidationOptions.All;
+            ValidationReport validation = DocumentChecker.CreateReport(doc, service, options, "1.6.0", DateTimeOffset.UnixEpoch);
+            TargetMatrix? targets = doc.Format.IsIni()
+                ? TargetMatrix.Create(doc, false, "1.6.0", DateTimeOffset.UnixEpoch, f => f.Code)
+                : null;
+            return new DeviceReview(doc, validation, false, targets);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    // With PDOs, whose COB-IDs are formulas as in most EDS files.
+    private static string Template(uint revision) => DeviceTemplates.All.Single(t => t.Id == "cia402").ReadContent().ReplaceLineEndings("\n")
+        .Replace("RevisionNumber=0x00000000", $"RevisionNumber={revision}", StringComparison.Ordinal)
+        .Replace("VendorNumber=0x00000000", "VendorNumber=1", StringComparison.Ordinal)
+        .Replace("OrderCode=\n", "OrderCode=A-1\n", StringComparison.Ordinal)
+        .Replace("ParameterName=Vendor-ID\nObjectType=0x7\nDataType=0x0007\nAccessType=ro\nDefaultValue=0x00000000", "ParameterName=Vendor-ID\nObjectType=0x7\nDataType=0x0007\nAccessType=ro\nDefaultValue=1", StringComparison.Ordinal);
+
+    [Fact]
+    public async Task A_file_without_findings_passes_with_the_shipped_catalogue()
+    {
+        DeviceReview review = await ReviewOfFileAsync(Template(0));
+
+        review.Decision.Should().Be("Passed within checked scope");
+        review.Render(ReviewExport.Supplier, ReportFormat.Markdown).Should().Contain("- **Import into target systems:** ");
+    }
+
+    [Fact]
+    public async Task A_contradicting_identity_needs_rework()
+        => (await ReviewOfFileAsync(Template(9))).Decision.Should().Be("Rework required");
+
+    // The library reads what is absent or no number, such as "V1.02", as zero.
+    [Fact]
+    public async Task An_XDD_that_does_not_say_its_identity_in_numbers_does_not_contradict_the_object()
+    {
+        DeviceDocument doc = await new DeviceDocumentService().OpenAsync(TestFiles.PathOf("convert-device.xdd"), TestContext.Current.CancellationToken);
+        doc.DeviceInfo.RevisionNumber = 0;
+        Set(doc, 0x1018, 3, "0x00010002");
+
+        Review(doc).Analysis.Identity[2].Status.Should().Be(Assessment.Missing);
+        doc.DeviceInfo.RevisionNumber = 9;
+        Review(doc).Analysis.Identity[2].Status.Should().Be(Assessment.Mismatch);
+    }
+
+    // A zero in the object agrees with a zero in the file, but not with no number at all.
+    [Theory]
+    [InlineData("<co:productID>0x00000000</co:productID>", 2, Assessment.Match)]
+    [InlineData("", 2, Assessment.Missing)]
+    [InlineData("<co:productID></co:productID>", 2, Assessment.Missing)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">0</co:version>", 3, Assessment.Match)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">V1.02</co:version>", 3, Assessment.Missing)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">4294967295</co:version>", 3, Assessment.Mismatch)]
+    [InlineData("<co:productID>0x00000000</co:productID><co:version versionType=\"FW\">4294967296</co:version>", 3, Assessment.Missing)]
+    [InlineData("<co:productID>0x00000000</co:productID>", 3, Assessment.Missing)]
+    public void An_XDD_states_a_zero_or_no_number(string stated, int sub, Assessment expected)
+    {
+        string text = File.ReadAllText(TestFiles.PathOf("convert-device.xdd")).Replace("<co:productID>0x00000002</co:productID>", stated, StringComparison.Ordinal);
+        DeviceDocument doc = DeviceDocument.ForDataSheet("device.xdd", DeviceDescriptionFormat.Xdd, CanOpenFile.Xdd.ReadString(text), text);
+        Set(doc, 0x1018, (byte)sub, "0x00000000");
+
+        DeviceReview review = Review(doc);
+
+        review.Analysis.Identity[sub - 1].Status.Should().Be(expected);
+        if (expected == Assessment.Missing)
+        {
+            review.Decision.Should().NotStartWith("Passed");
+        }
     }
 }

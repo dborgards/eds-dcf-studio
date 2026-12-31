@@ -7,7 +7,8 @@ version 1.2.0 adds parts of M7 (accessibility, speed with large files, macOS sig
 version 1.3.0 adds the compatibility check, migration, the PDO simulator, SRDOs and checks across
 several files (ADR 0034 to 0049);
 version 1.4.0 adds named views and one search, the CAN-IDs of a device and of a network, and files opened
-for review only (ADR 0051 to 0057).
+for review only (ADR 0051 to 0057);
+version 1.5.0 adds the macOS disk image and the variant for the Mac App Store (ADR 0058 and 0059).
 
 | | |
 | --- | --- |
@@ -268,6 +269,7 @@ predecessor project, where it kept the view models buildable on machines without
 | `Mapping.SrdoChecks`, `SafetyObjects` | What does not fit in the mapping and the parameters of an SRDO; which objects of a file are safety-relevant, for the comparison. |
 | `Reports.SrdoReport`, `SrdoReportFormats` | The safety-relevant parameters for a documentation, in HTML, Markdown and PDF ([Reports](../reports.md#safety-parameters)). |
 | `Reports.PdoReport`, `PdoReportFormats` | The mapping as tables for a documentation, in HTML, Markdown and PDF. |
+| `Mapping.DbcFile` | The PDOs that are in use as a CAN database for bus analysers, and which are left out and why ([ADR 0060](../decisions/0060-dbc-export.md)). |
 | `Reports.DictionaryReport`, `DictionaryReportFormats` | The object dictionary for a documentation, in HTML, Markdown, PDF and CSV ([Reports](../reports.md#object-dictionary)). |
 | `Settings.AppSettings`, `SessionState`, `ISettingsStore`, `JsonSettingsStore` | Language, theme, zoom, validation options, the recent files and the last session, persisted as JSON; never fails the application. |
 
@@ -646,6 +648,8 @@ whose change XML would not keep.
 | [0057](../decisions/0057-named-commands.md) | The rail has names; the menu is built once and shown as the macOS menu bar or behind a button; the selected object has an "Actions" button |
 | [0058](../decisions/0058-macos-disk-image.md) | The signed macOS bundle also comes as a disk image, signed and notarized itself; the archive stays |
 | [0059](../decisions/0059-mac-app-store.md) | The Mac App Store variant is the same application in the sandbox; access to files and folders is kept as bookmarks, and saving replaces the file from a folder of the system |
+| [0060](../decisions/0060-dbc-export.md) | The PDOs of a device are exported as a DBC file: only those in use, names with the object's address, a node-ID asked for where the file has none |
+| [0061](../decisions/0061-dbc-of-a-network.md) | The devices of a network become one DBC file: a frame is one message of its sender, the devices that map it are its receivers |
 
 ---
 
@@ -708,7 +712,7 @@ mindmap
 | R2 | **Round-trip fidelity beyond the corpus is unproven.** Lossless saving (Q2) depends on `UpdateString` across the variety of real-world files; `UpdateString` of XDD and XDC can leave a value out without an error. | The central promise of the editor could fail on some files. | The corpus is in place and every file in it round-trips (section 8.8); `UpdateString` checks itself and throws instead of writing a wrong file; grow the corpus with real files, fix gaps in the library; XML text is read back and compared before it is written. |
 | R3 | **Findings without a rule code are English-only.** The studio has plain texts in all eight languages per rule code (ADR 14); most findings of the model validation carry no code. | Those findings show only the library's English sentence, without explanation or advice. | Rule codes for them in EdsDcfNet; the texts then follow in the application. |
 | R4 | **Translations are unreviewed.** All non-English text was drafted with AI assistance. | Wrong or unidiomatic terms, especially for CANopen vocabulary in Chinese, Korean and Japanese. | Native-speaker review, open in M7; easy correction path (`fix(i18n)`). |
-| R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | Table and tree create only the rows in sight, the editors of an entry are made when it is selected, and the first validation runs after the file is shown ([ADR 0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md)); `LargeFileViewTests` guard the tree with a generated 5 000-object file. Open: every edit makes the text a save would write, which takes `UpdateString` over a second for an EDS of that size. |
+| R5 | **Large object dictionaries.** Tree and table are recomputed on every search keystroke and filter change; the entry view models are created once per document. | Sluggish with thousands of objects (QS-8). | Table and tree create only the rows in sight, the editors of an entry are made when it is selected, and the first validation runs after the file is shown ([ADR 0031](../decisions/0031-the-tree-creates-only-the-rows-in-sight.md)); `LargeFileViewTests` guard the tree with a generated 5 000-object file. The check after an edit of a large file runs in the background, so that an edit takes 30 to 40 ms and its findings follow about 0.3 s later. Open: a save still takes 0.35 s (EDS, DCF) to 0.4 s (XDD, XDC) for a file of that size, most of it in `UpdateString`. |
 | R6 | **Avalonia major versions.** The UI framework ships breaking changes between majors. | Migration effort, usually confined to the App project. | The layering keeps Avalonia out of two of three projects; views are thin. |
 | R7 | **The object table is a plain list.** It has no column resizing or reordering ([ADR 0006](../decisions/0006-object-table-without-a-data-grid.md)). | Long names and values are cut off with an ellipsis; the full text is in the inspector. | Move to the open `DataGrid` when resizing is asked for; sorting, filtering and selection live in the view model and stay as they are. |
 | R8 | **Unsigned executables** (Windows archives). | SmartScreen warnings deter exactly the cautious users the tool is for. | The Microsoft Store package is signed by the Store, the macOS application by Developer ID and notarized; signing of the Windows archives with M7 (Distribution). Checksums and provenance are available since the first release. |

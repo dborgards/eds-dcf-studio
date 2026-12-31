@@ -147,8 +147,9 @@ public sealed partial class MigrationRuleFormViewModel : ObservableObject
             return true;
         }
 
-        bool isNumber = decimal.TryParse(text.Trim().Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal read);
+        string plain = text.Trim().Replace(',', '.');
+        bool isNumber = decimal.TryParse(plain, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal read);
         number = read;
-        return isNumber;
+        return isNumber && MigrationRule.IsExact(plain, read);
     }
 }

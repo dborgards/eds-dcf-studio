@@ -198,8 +198,8 @@ XDD and XDC have no compact form in the file.
   the sub-indices contain the data type "encoded as UNSIGNED16", old implementations use `UNSIGNED8` (such a
   member is offered only what fits), and structures are composed of standard data types. `ro` follows from the
   standard providing them "at read access"; it names no access type. Its Table 44 also gives DEFTYPE and
-  DEFSTRUCT separate ranges of indices, which the studio does not enforce. Members do not
-  follow when a DEFTYPE they name is moved, and "Where used" does not list them.
+  DEFSTRUCT separate ranges of indices, which the studio does not enforce. Members
+  follow a DEFTYPE they name when it is moved (since 2026-12-29, [ADR 0035](0035-where-used-and-references-left-behind.md)).
 - **An ARRAY or RECORD with several elements** becomes a VAR of the lowest element. The studio does
   not ask before, as with removing: the status line says which element was kept and how many went,
   undo brings them back, and references to what went are named

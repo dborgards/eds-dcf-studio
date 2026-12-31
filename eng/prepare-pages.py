@@ -71,6 +71,18 @@ def translations(lang):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def check_version():
+    # One version is described in several places; after a release none may be left behind.
+    version = re.search(r"version (\d+\.\d+\.\d+) is released", (ROOT / "README.md").read_text(encoding="utf-8"))[1]
+    places = {f"website/locales/{lang}.json": "release" for lang in LANGUAGES}
+    for name, key in places.items():
+        if version not in json.loads((ROOT / name).read_text(encoding="utf-8"))[key]:
+            raise ValueError(f"{name}: \"{key}\" does not name version {version}, which README.md calls released")
+    for name in ("docs/COMPARISON.md", "docs/ROADMAP.md", "docs/architecture/arc42.md"):
+        if version not in (ROOT / name).read_text(encoding="utf-8"):
+            raise ValueError(f"{name} does not name version {version}, which README.md calls released")
+
+
 def render_pages(site):
     template = (SOURCE / "index.html").read_text(encoding="utf-8")
     reference = translations("en")
@@ -107,6 +119,7 @@ def render_pages(site):
 
 
 def prepare(site):
+    check_version()
     # Publish only the website and the shared assets it uses.
     for name in ("language.js", "studio.css", "studio.js", "theme.js", "sections.svg",
                  "imprint.html", "impressum.html", "borgards-biz-light.png", "borgards-biz-dark.png",

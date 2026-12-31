@@ -1,4 +1,5 @@
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Reports;
 using EdsDcfStudio.Core.Validation;
 using EdsDcfStudio.Presentation.ViewModels;
 
@@ -221,5 +222,19 @@ public sealed class DataSheetPanelTests : IDisposable
 
         ValidationIssueViewModel issue = harness.Document.Issues.Single(i => i.Origin == FindingOrigin.DataSheet);
         (issue.Code, issue.IsNewSinceSave).Should().Be(("REF005", true));
+    }
+
+    [Fact]
+    public async Task A_report_checks_again_against_the_data_sheet_as_it_is_now()
+    {
+        Harness harness = await OpenAsync("sample-node.dcf");
+        harness.Document.Issues.Should().NotContain(i => i.Code == "REF006");
+        harness.Main.CreateReview()!.Render(ReviewExport.Supplier, ReportFormat.Markdown).Should().Contain("None — not checked against an EDS");
+
+        string eds = StricterDataSheet();
+        string report = harness.Main.CreateReview()!.Render(ReviewExport.Supplier, ReportFormat.Markdown);
+
+        report.Should().Contain("REF006").And.Contain(Path.GetFileName(eds));
+        harness.Document.Issues.Should().Contain(i => i.Code == "REF006", "the window says the same as the report");
     }
 }

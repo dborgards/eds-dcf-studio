@@ -82,53 +82,59 @@
     </Border>
 
     <!-- ═══ Totals ═══════════════════════════════════════════════════════════════════════ -->
-    <Grid Grid.Row="1" Name="TotalsPanel" Margin="24,16,24,0" ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="12">
-      <Border Classes="card" Padding="14,10">
+    <Grid Grid.Row="1" Name="TotalsPanel" Margin="24,16,24,0" ColumnDefinitions="*,*,*,*,*,*,*,*,*" ColumnSpacing="8">
+      <Border Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Folder_Files}" />
           <TextBlock Name="TotalFiles" Classes="stat" Text="{Binding Totals.Files}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="1" Classes="card" Padding="14,10">
+      <Border Grid.Column="1" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Folder_FilesWithErrors}" />
           <TextBlock Name="TotalFilesWithErrors" Classes="stat error" Text="{Binding Totals.FilesWithErrors}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="2" Classes="card" Padding="14,10">
+      <Border Grid.Column="2" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Folder_FilesWithWarnings}" />
           <TextBlock Name="TotalFilesWithWarnings" Classes="stat warning" Text="{Binding Totals.FilesWithWarningsOnly}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="3" Classes="card" Padding="14,10">
+      <Border Grid.Column="3" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Folder_FilesClean}" />
           <TextBlock Name="TotalClean" Classes="stat success" Text="{Binding Totals.CleanFiles}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="4" Classes="card" Padding="14,10">
+      <Border Grid.Column="4" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Folder_FilesUnreadable}" />
           <TextBlock Name="TotalUnreadable" Classes="stat" Text="{Binding Totals.UnreadableFiles}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="5" Classes="card" Padding="14,10">
+      <Border Grid.Column="5" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Folder_FilesExcluded}" />
           <TextBlock Name="TotalExcluded" Classes="stat" Text="{Binding Totals.ExcludedFiles}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="6" Classes="card" Padding="14,10">
+      <Border Grid.Column="6" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Problems_Errors}" />
           <TextBlock Name="TotalErrors" Classes="stat error" Text="{Binding Totals.Errors}" />
         </StackPanel>
       </Border>
-      <Border Grid.Column="7" Classes="card" Padding="14,10">
+      <Border Grid.Column="7" Classes="card" Padding="10">
         <StackPanel Spacing="2">
           <TextBlock Classes="label" Text="{l:Tr Problems_Warnings}" />
           <TextBlock Name="TotalWarnings" Classes="stat warning" Text="{Binding Totals.Warnings}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="8" Classes="card" Padding="10">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="label" Text="{l:Tr Folder_NetworkConflicts}" />
+          <TextBlock Name="TotalConflicts" Classes="stat error" Text="{Binding Conflicts.Count}" />
         </StackPanel>
       </Border>
     </Grid>
@@ -151,10 +157,15 @@
     <!-- ═══ Devices of one network: what they must not share ═════════════════════════════ -->
     <Border Grid.Row="4" Name="NetworkPanel" Classes="card" Margin="24,8,24,4" Padding="14,10" IsVisible="{Binding HasNetworks}">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Spacing="2">
-          <TextBlock Classes="heading" Text="{l:Tr Network_Title}" />
-          <TextBlock Name="NetworkLabel" TextWrapping="Wrap" Text="{Binding NetworkText}" ToolTip.Tip="{l:Tr Network_Hint}" />
-        </StackPanel>
+        <DockPanel DockPanel.Dock="Top" HorizontalSpacing="12">
+          <Button Name="ExportNetworkDbcButton" Classes="command quiet" DockPanel.Dock="Right" VerticalAlignment="Center"
+                  Content="{l:Tr Palette_ExportNetworkDbc}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportNetworkDbcCommand}" />
+          <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{l:Tr Network_Title}" />
+            <TextBlock Name="NetworkLabel" TextWrapping="Wrap" Text="{Binding NetworkText}" ToolTip.Tip="{l:Tr Network_Hint}" />
+          </StackPanel>
+        </DockPanel>
         <ScrollViewer Classes="conflicts" Margin="0,6,0,0" IsVisible="{Binding Conflicts.Count}">
           <ItemsControl Name="ConflictRows" ItemsSource="{Binding Conflicts}">
             <!-- A large folder can have thousands of conflicts. -->

@@ -29,9 +29,14 @@
     <StackPanel Classes="pdos" Spacing="10" MaxWidth="980" HorizontalAlignment="Stretch">
       <TextBlock Name="PdoEmpty" Classes="muted" TextWrapping="Wrap" Text="{l:Tr Pdo_Empty}" IsVisible="{Binding IsEmpty}" />
       <DockPanel HorizontalSpacing="12" LastChildFill="True">
-        <Button Name="ExportPdoButton" Classes="command quiet" DockPanel.Dock="Right" VerticalAlignment="Top" Padding="8,3" FontSize="12"
-                IsVisible="{Binding !IsEmpty}" Content="{l:Tr Palette_ExportPdoTable}"
-                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportPdoTableCommand}" />
+        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" IsVisible="{Binding !IsEmpty}">
+          <Button Name="ExportPdoButton" Classes="command quiet" HorizontalAlignment="Right" Padding="8,3" FontSize="12"
+                  Content="{l:Tr Palette_ExportPdoTable}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportPdoTableCommand}" />
+          <Button Name="ExportDbcButton" Classes="command quiet" HorizontalAlignment="Right" Padding="8,3" FontSize="12"
+                  Content="{l:Tr Palette_ExportDbc}"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ExportDbcCommand}" />
+        </StackPanel>
         <TextBlock Name="PdoHowToMap" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{l:Tr Pdo_HowToMap}" IsVisible="{Binding CanMap}" />
       </DockPanel>
       <StackPanel IsVisible="{Binding !IsEmpty}" Spacing="4">

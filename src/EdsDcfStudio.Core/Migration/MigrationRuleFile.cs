@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -175,8 +177,10 @@ internal sealed record MigrationRuleModel([property: JsonRequired] string Object
 {
     public string? MovedTo { get; init; }
 
+    [JsonConverter(typeof(ExactDecimalConverter))]
     public decimal? Factor { get; init; }
 
+    [JsonConverter(typeof(ExactDecimalConverter))]
     public decimal? Offset { get; init; }
 
     public IReadOnlyList<ValueReplacementModel>? Values { get; init; }
@@ -187,6 +191,23 @@ internal sealed record MigrationRuleModel([property: JsonRequired] string Object
 internal sealed record ValueReplacementModel(
     [property: JsonRequired] string From,
     [property: JsonRequired] string To);
+
+// Refuses a number that would be rounded, instead of reading another one.
+internal sealed class ExactDecimalConverter : JsonConverter<decimal>
+{
+    public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        string text = reader.TokenType == JsonTokenType.Number
+            ? Encoding.UTF8.GetString(reader.HasValueSequence ? reader.ValueSequence.ToArray() : reader.ValueSpan)
+            : throw new JsonException("A factor or an offset is no number.");
+        return reader.TryGetDecimal(out decimal number) && MigrationRule.IsExact(text, number)
+            ? number
+            : throw new JsonException($"The number {text} is too large or has more than 28 decimal places.");
+    }
+
+    public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options)
+        => writer.WriteNumberValue(value);
+}
 
 [JsonSerializable(typeof(MigrationFileModel))]
 internal sealed partial class MigrationJsonContext : JsonSerializerContext;

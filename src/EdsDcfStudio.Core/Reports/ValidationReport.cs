@@ -112,6 +112,17 @@ public sealed record ValidationReport(
     /// </summary>
     public bool CanIdCheckRan { get; init; } = TextValidationRan;
 
+    /// <summary>
+    /// <see langword="true"/> when the report describes a document with changes that are not in its file, or one
+    /// without a file.
+    /// </summary>
+    public bool IsUnsaved { get; init; }
+
+    /// <summary>What the report says about that; <see langword="null"/> when it describes the file.</summary>
+    public string? DraftText => !IsUnsaved ? null
+        : FilePath is null ? "Draft — the document was never saved"
+        : "Draft — the document has unsaved changes; the file says something else";
+
     /// <summary>The name the tools use for themselves in reports.</summary>
     public const string DefaultToolName = "EdsDcf Studio";
 

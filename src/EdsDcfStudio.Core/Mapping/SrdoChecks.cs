@@ -71,7 +71,8 @@ public static class SrdoChecks
         }
 
         // EN 50325-5: 0x101 … 0x180, an odd number for the plain data and the next one for the inverted.
-        if (srdo.PlainCobId?.Number is { } plain && srdo.InvertedCobId?.Number is { } inverted
+        // An SRDO that is switched off uses neither, and often has none.
+        if (srdo.Direction != SrdoDirection.Off && srdo.PlainCobId?.Number is { } plain && srdo.InvertedCobId?.Number is { } inverted
             && (plain is < 0x101 or > 0x17F || plain % 2 == 0 || inverted != plain + 1))
         {
             yield return SrdoProblemKind.CobIds;

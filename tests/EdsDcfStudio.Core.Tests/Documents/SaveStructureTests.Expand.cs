@@ -150,6 +150,7 @@ public sealed partial class SaveStructureTests
         ComparisonEntry entry = DocumentComparison.Compare(target, compact).Single(e => e.Index == 0x2100);
         entry.SubIndex.Should().Be(1);
         TakeOverChange change = TakeOver.Prepare(target, compact, [entry], _service.GetPendingText);
+        target.Trials.Should().Be(1, "a check on another thread must not trust what it read meanwhile");
         change.Taken.Should().ContainSingle();
         change.Apply();
 

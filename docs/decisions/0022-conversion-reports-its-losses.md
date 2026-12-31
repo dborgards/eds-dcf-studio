@@ -65,5 +65,7 @@ extension saves a conversion:
 - The converted document opens in a tab of its own and belongs to the new file. The source keeps its tab, its
   file, its history and its unsaved changes, because the two are different documents from then on. This
   differs from "Save as" in the same format, where the tab goes over to the new file.
-- A new EDS can still be saved as XDD directly: it has nothing yet that an XDD could not take.
+- A new EDS whose first save is an XDD is such a source too, as soon as something of it has no place in an
+  XDD (before, it was saved without a word). The draft then stays in its tab, still to be saved
+  as EDS. Without a difference the draft itself becomes the XDD.
 - Any other extension is refused, as before.

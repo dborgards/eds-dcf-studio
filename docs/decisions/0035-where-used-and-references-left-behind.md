@@ -23,6 +23,8 @@ way to ask which places name an object before changing it.
    | SRDO mapping, 1381h–13C0h | the same |
    | Object scanner list, 1FA0h–1FCFh | block size, index, first sub-index |
    | Object dispatching list, 1FD0h–1FFFh | block size, then the address in this device; the address in the sending device is not a reference to this file |
+   | Member of a DEFSTRUCT | index of its data type, 0001h–025Fh |
+   | `DataType` of an object or sub-object | the same |
    | `[xxxxObjectLinks]` | index |
    | `InvertedSRAD` | index and sub-index in one number |
    | `[DynamicChannels]` | a range of indices |
@@ -82,3 +84,17 @@ Asked for by the maintainer. The entries of the scanner lists (1FA0h–1FCFh) an
 - `$NODEID` expressions and the shared default value of a compact list stay, as for a mapping.
 
 The layout is the one point 1 describes and was checked against an implementation, not the standard.
+
+## Addendum, 2026-12-29: what names a DEFTYPE follows
+
+Asked for by the maintainer. A member whose value is the index of a DEFTYPE of the file follows it in the
+same step, in the notation it has, and "Where used" of the DEFTYPE lists it. The same holds for `DataType`
+of an object or sub-object, which EdsDcfNet writes in its own notation, and for a DEFSTRUCT that moves.
+
+- An index that CiA 301 names itself, such as 0007h for `UNSIGNED32`, is no reference: that type is
+  meant whether or not the file has an object there.
+- So nothing follows a DEFTYPE to such an index: it would mean the standard type from then on. And a member
+  that is an `UNSIGNED8` stays when the new index is above FFh. The form cannot say either, because it opens
+  before the index is typed; the status line and the card do afterwards.
+- `$NODEID` expressions and the shared default value of a compact DEFSTRUCT stay, as for a mapping.
+- A compact object names its type once: its entries change with it and are not listed.

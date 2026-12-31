@@ -16,7 +16,7 @@ it, compare it with another, map its PDOs — or start a new device from a devic
 Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 [Avalonia](https://avaloniaui.net/) for the UI. Runs on Windows, Linux and macOS. MIT licensed.
 
-> **Status: version 1.4.0 is released.** If you still edit files with 1.1.0, please update: 1.1.0 overwrites
+> **Status: version 1.5.0 is released.** If you still edit files with 1.1.0, please update: 1.1.0 overwrites
 > changes that another program made to an open file. See [Get it](#get-it) for downloads.
 
 ![The welcome page](docs/design/screenshots/welcome-light.png)
@@ -61,6 +61,11 @@ Built on [EdsDcfNet](https://github.com/dborgards/eds-dcf-net), with
 - **Opens from the file manager** — native menu bar on macOS; file associations for the macOS
   bundle and Linux, “Open with” everywhere ([how to register them](docs/release-process.md#file-associations)).
 - **Stays on your machine** — no network access, no telemetry, no account.
+
+## New in version 1.5.0
+
+- **A disk image for macOS** (`.dmg`), for Apple silicon and for Intel: open it and drag the application into the
+  *Applications* folder.
 
 ## New in version 1.4.0
 
@@ -219,6 +224,9 @@ does not talk to a CAN bus. See
 - **Linux** — an AppImage for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases): one file, nothing to unpack.
   Make it executable once (`chmod +x`) and start it ([details](docs/release-process.md#appimage)).
+- **macOS, disk image** — `…-osx-arm64.dmg` for Apple silicon and `…-osx-x64.dmg` for Intel, on the
+  [releases page](https://github.com/dborgards/eds-dcf-studio/releases)
+  ([details](docs/release-process.md#macos-disk-image)).
 - **Windows, Linux and macOS** — archives for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases). They are self-contained.
   The macOS application is signed and notarized by Apple; the archives for

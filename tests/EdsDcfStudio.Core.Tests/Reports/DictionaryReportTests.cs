@@ -125,4 +125,18 @@ public sealed class DictionaryReportTests
 
         DictionaryReportFormats.Document(report).ShouldSayWhat(DictionaryReportFormats.Render(report, ReportFormat.Markdown));
     }
+
+    [Theory]
+    [InlineData("=1+1", "'=1+1")]
+    [InlineData("@SUM(A1)", "'@SUM(A1)")]
+    [InlineData("-5", "-5")]
+    [InlineData("-1.5E-3", "-1.5E-3")]
+    [InlineData("-A1", "'-A1")]
+    public void Csv_has_no_formula_from_a_file(string value, string cell)
+    {
+        ElectronicDataSheet sheet = Sheet();
+        sheet.ObjectDictionary.Objects[0x1017].DefaultValue = value;
+
+        Render(ReportFormat.Csv, sheet).Should().Contain($",rw,{cell},,");
+    }
 }

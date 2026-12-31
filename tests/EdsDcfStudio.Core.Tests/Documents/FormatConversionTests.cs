@@ -4,6 +4,7 @@ using EdsDcfNet;
 using EdsDcfNet.Models;
 using EdsDcfNet.Validation;
 using EdsDcfStudio.Core.Documents;
+using EdsDcfStudio.Core.Objects;
 using EdsDcfStudio.Core.Templates;
 
 namespace EdsDcfStudio.Core.Tests.Documents;
@@ -324,5 +325,16 @@ public sealed partial class FormatConversionTests : IDisposable
         Action convert = () => FormatConversion.Convert(eds, DeviceDescriptionFormat.Xdc);
 
         convert.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task A_loss_at_a_data_type_of_the_file_names_its_index()
+    {
+        DeviceDocument source = await Open("convert-device.eds");
+        CanOpenObject type = ObjectStructure.CreateObject(0x40, "Own type", CanOpenObjectType.DefType, CanOpenDataType.Unsigned32);
+        ObjectStructure.AddObject(source, type).Apply();
+        type.RemainingEntries["VendorObjKey"] = "v";
+
+        _service.Convert(source).Losses.Should().Contain(l => l.Index == 0x40);
     }
 }

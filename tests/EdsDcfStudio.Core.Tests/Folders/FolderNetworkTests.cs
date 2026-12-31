@@ -347,4 +347,228 @@ public sealed class FolderNetworkTests
         var document = DeviceDocument.ForConfiguration("a.xdc", DeviceDescriptionFormat.Xdc, CanOpenFile.Xdc.ReadString(text));
         NetworkDevice.Of(file, document)!.NetNumber.Should().Be(4294967296UL);
     }
+
+    private static DeviceDocument AtRate(ushort rate, DeviceDocument device)
+    {
+        device.Commissioning!.Baudrate = rate;
+        return device;
+    }
+
+    [Fact]
+    public void A_dcf_and_an_xdc_of_one_device_that_differ_are_reported_as_variants_and_not_as_two_devices()
+    {
+        FolderFileResult[] files =
+        [
+            Result("a/valve.dcf", AtRate(250, Device(5, 0, (0x1800, 1, "0x185", null)))),
+            Result("b/valve.xdc", AtRate(500, Device(5, 0, (0x1800, 1, "0x185", null), (0x1801, 1, "0x285", null)))),
+        ];
+
+        FolderNetwork network = FolderNetwork.Of(files).Should().ContainSingle().Subject;
+
+        network.Nodes.Should().ContainSingle();
+        NetworkConflict conflict = network.Conflicts.Should().ContainSingle().Subject;
+        (conflict.Kind, conflict.Number).Should().Be((NetworkConflictKind.Variants, "5"));
+        conflict.Places.Select(p => (p.Node.File.RelativePath, p.Detail(conflict.Kind))).Should().Equal(
+            ("a/valve.dcf", "250 kbit/s"), ("b/valve.xdc", "500 kbit/s, 0x285 (0x1801:01)"));
+
+        FolderReportFormats.Render(Report(files), ReportFormat.Markdown).Should()
+            .Contain("| DCF and XDC of node 5 contradict each other | b/valve.xdc | 500 kbit/s, 0x285 (0x1801:01) |\n");
+        FolderReportFormats.Render(Report(files), ReportFormat.Html).Should().Contain("contradict each other").And.Contain("1 device, 1 conflict");
+        FolderReportFormats.Render(Report(files), ReportFormat.Json).Should().Contain("\"kind\": \"variants\"");
+        FolderReportFormats.Render(Report(files), ReportFormat.Sarif).Should().Contain("NETWORK-VARIANTS")
+            .And.Contain("DCF and XDC of node 5 contradict each other (250 kbit/s); also in b/valve.xdc");
+    }
+
+    [Fact]
+    public void A_file_without_a_bit_rate_does_not_contradict_and_one_match_makes_a_conversion()
+    {
+        FolderNetwork.Of([Result("a/v.dcf", AtRate(250, Device(5, 0))), Result("b/v.xdc", AtRate(0, Device(5, 0)))]).Should().BeEmpty();
+        FolderNetwork.Of([
+            Result("a/v.dcf", AtRate(250, Device(5, 0))), Result("b/v.dcf", AtRate(500, Device(5, 0))), Result("c/v.xdc", AtRate(500, Device(5, 0))),
+        ]).Should().ContainSingle().Which.Conflicts.Select(c => c.Kind).Should().Equal(NetworkConflictKind.NodeId, NetworkConflictKind.BitRate);
+    }
+
+    // The two that agree have to say what the third lacks: it has nothing of its own to show.
+    [Fact]
+    public void What_one_variant_lacks_is_named_at_each_of_the_others()
+    {
+        (ushort, byte?, string?, string?) sender = (0x1800, 1, "0x190", null);
+
+        FolderNetwork.Of([
+            Result("a/v.dcf", Device(5, 0, sender)), Result("b/v.dcf", Device(5, 0, sender)), Result("c/v.xdc", Device(5, 0)),
+        ]).Single().Conflicts.Single(c => c.Kind == NetworkConflictKind.Variants).Places.Select(p => p.Difference).Should().Equal(
+            "0x190 (0x1800:01)", "0x190 (0x1800:01)", null);
+    }
+
+    [Fact]
+    public void Many_senders_of_one_variant_are_named_in_part()
+        => FolderNetwork.Of([
+            Result("v.dcf", Device(5, 0)),
+            Result("v.xdc", Device(5, 0, [.. Enumerable.Range(0, 7).Select<int, (ushort, byte?, string?, string?)>(i => ((ushort)(0x1800 + i), 1, $"0x{0x190 + i:X}", null))])),
+        ]).Single().Conflicts.Single().Places.Select(p => p.Difference).Should().Equal(
+            null, "0x190 (0x1800:01), 0x191 (0x1801:01), 0x192 (0x1802:01), 0x193 (0x1803:01), 0x194 (0x1804:01), …");
+
+    [Theory]
+    [InlineData("machine-4711.dcf")]
+    [InlineData("safety-encoder.dcf")]
+    [InlineData("convert-node.dcf")]
+    [InlineData("sample-nodeid.dcf")]
+    [InlineData("sample-node.dcf")]
+    public async Task What_the_studio_converts_does_not_contradict_its_source(string name)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument source = await service.OpenAsync(TestFiles.PathOf(name), TestContext.Current.CancellationToken);
+
+        FolderNetwork.Of([Result("a/node.dcf", source), Result("b/node.xdc", service.Convert(source).Document)]).Should().BeEmpty();
+    }
+
+    // The format of the first file counts for a device, so the order decides which of the two is asked.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_conversion_without_a_bit_rate_does_not_hide_the_rate_of_the_original(bool withoutFirst)
+    {
+        FolderFileResult without = Result(withoutFirst ? "a/node.dcf" : "b/node.dcf", AtRate(0, Device(5, 1)));
+        FolderFileResult stated = Result(withoutFirst ? "b/node.xdc" : "a/node.xdc", AtRate(500, Device(5, 1)));
+        FolderFileResult other = Result("c/other.dcf", AtRate(250, Device(6, 1)));
+
+        FolderNetwork network = FolderNetwork.Of(withoutFirst ? [without, stated, other] : [stated, without, other]).Should().ContainSingle().Subject;
+
+        network.Nodes.Should().HaveCount(2, "the device counts once");
+        NetworkConflict conflict = network.Conflicts.Should().ContainSingle().Subject;
+        conflict.Kind.Should().Be(NetworkConflictKind.BitRate);
+        conflict.Places.Select(p => p.Node.File.RelativePath).Should().Equal(stated.File.RelativePath, "c/other.dcf");
+    }
+
+    // Two devices may receive one frame, but two files of one device cannot both be right.
+    [Theory]
+    [InlineData((ushort)0x1400, "0x205", "0x321", "0x321 (0x1400:01)")]
+    [InlineData((ushort)0x1600, "0x20000010", "0x20010010", "0x20010010 (0x1600:01)")]
+    public void Variants_differ_in_what_a_PDO_receives_with_or_carries(ushort index, string dcf, string xdc, string difference)
+    {
+        DeviceDocument With(string value)
+        {
+            (ushort, byte?, string?, string?)[] pdo = [(0x1400, 1, "0x205", null), (0x1600, 0, "1", null), (0x1600, 1, "0x20000010", null)];
+            return Device(5, 0, [.. pdo.Select(p => p.Item1 == index && p.Item2 == 1 ? (p.Item1, p.Item2, value, p.Item4) : p)]);
+        }
+
+        FolderNetwork.Of([Result("a/v.dcf", With(dcf)), Result("b/v.xdc", With(dcf))]).Should().BeEmpty();
+        FolderNetwork.Of([Result("a/v.dcf", With(dcf)), Result("b/w.dcf", With(dcf))]).Single().Conflicts.Select(c => c.Kind).Should().Equal(NetworkConflictKind.NodeId);
+
+        FolderNetwork.Of([Result("a/v.dcf", With(dcf)), Result("b/v.xdc", With(xdc))]).Single()
+            .Unresolved!.Places[1].Difference.Should().Be(difference);
+    }
+
+    [Theory]
+    [InlineData("convert-node.dcf")]
+    [InlineData("machine-4711.dcf")]
+    [InlineData("sample-node.dcf")]
+    [InlineData("sample-nodeid.dcf")]
+    [InlineData("safety-encoder.dcf")]
+    public async Task A_conversion_of_Studio_says_the_same_as_its_original(string name)
+    {
+        var service = new DeviceDocumentService();
+        DeviceDocument dcf = await service.OpenAsync(TestFiles.PathOf(name), TestContext.Current.CancellationToken);
+        DirectoryInfo folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            string path = Path.Join(folder.FullName, Path.ChangeExtension(name, ".xdc"));
+            await service.SaveAsync(service.Convert(dcf).Document, path, TestContext.Current.CancellationToken);
+            DeviceDocument xdc = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+
+            FolderNetwork.Of([Result("a/" + name, dcf), Result("b/" + Path.GetFileName(path), xdc)]).Should().BeEmpty();
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    // What the export of a network relies on: the DBC file has the frames a device receives as well.
+    [Fact]
+    public void A_device_is_unchanged_only_with_the_same_PDOs()
+    {
+        var file = new FolderFile("a.dcf", "a.dcf");
+        NetworkDevice Read(string received, string mapped)
+            => NetworkDevice.Of(file, Device(5, 1, (0x1400, 1, received, null), (0x1600, 0, "1", null), (0x1600, 1, mapped, null)))!;
+
+        NetworkDevice scanned = Read("$NODEID+0x200", "0x20000010");
+
+        scanned.IsUnchangedIn(Read("0x205", "0x20000010")).Should().BeTrue("the notation does not matter");
+        scanned.IsUnchangedIn(Read("0x321", "0x20000010")).Should().BeFalse();
+        scanned.IsUnchangedIn(Read("0x205", "0x20010010")).Should().BeFalse();
+        scanned.IsUnchangedIn(null).Should().BeFalse();
+    }
+
+    // Each CAN-ID is in both files, but it carries something else.
+    [Fact]
+    public void Variants_that_swap_the_CAN_IDs_of_two_PDOs_contradict_each_other()
+    {
+        FolderNetwork.Of([
+            Result("a/v.dcf", Device(5, 0, (0x1800, 1, "0x185", null), (0x1801, 1, "0x285", null))),
+            Result("b/v.xdc", Device(5, 0, (0x1800, 1, "0x285", null), (0x1801, 1, "0x185", null))),
+        ]).Single().Unresolved!.Places.Select(p => p.Difference).Should().Equal(
+            "0x185 (0x1800:01), 0x285 (0x1801:01)", "0x285 (0x1800:01), 0x185 (0x1801:01)");
+    }
+
+    [Fact]
+    public void Variants_that_send_at_another_cycle_contradict_each_other()
+    {
+        DeviceDocument Every(string time) => Device(5, 0, (0x1800, 1, "0x185", null), (0x1800, 2, "255", null), (0x1800, 5, time, null));
+
+        FolderNetwork.Of([Result("a/v.dcf", Every("100")), Result("b/v.xdc", Every("50"))]).Single()
+            .Unresolved!.Places.Select(p => p.Difference).Should().Equal("100 ms (0x1800:05)", "50 ms (0x1800:05)");
+    }
+
+    // With one of two entries missing the PDO has no layout, and it is not in the DBC file.
+    [Theory]
+    [InlineData("2")]
+    [InlineData("254")]
+    public void Variants_that_count_other_mapping_entries_contradict_each_other(string count)
+    {
+        DeviceDocument Counting(string entries) => Device(5, 0, (0x1400, 1, "0x205", null), (0x1600, 0, entries, null), (0x1600, 1, "0x20000010", null));
+
+        FolderNetwork.Of([Result("a/v.dcf", Counting("1")), Result("b/v.xdc", Counting(count))]).Single()
+            .Unresolved!.Places[1].Difference.Should().Be($"{count} (0x1600:00)");
+    }
+
+    private static DeviceDocument Mapping(ushort dataType, byte nodeId = 5)
+    {
+        DeviceDocument device = Device(nodeId, 0, (0x1800, 1, "$NODEID+0x180", null), (0x1A00, 0, "1", null), (0x1A00, 1, "0x20000010", null), (0x2000, null, null, null));
+        device.ObjectDictionary.Objects[0x2000].DataType = dataType;
+        return device;
+    }
+
+    // The bits are the same, but FF FF is 65535 in one file and -1 in the other.
+    [Theory]
+    [InlineData("a/v.dcf", "b/v.xdc")]
+    [InlineData("b/v.dcf", "a/v.xdc")]
+    public void Variants_that_read_the_bits_of_an_object_differently_contradict_each_other(string dcf, string xdc)
+    {
+        FolderFileResult[] files = [Result(dcf, Mapping(CanOpenDataType.Unsigned16)), Result(xdc, Mapping(CanOpenDataType.Integer16)), Result("c/w.dcf", Mapping(CanOpenDataType.Unsigned16, 6))];
+
+        FolderNetwork network = FolderNetwork.Of(files.OrderBy(f => f.File.RelativePath, StringComparer.Ordinal)).Single();
+
+        network.Unresolved!.Places.Select(p => (p.Node.File.RelativePath, p.Difference)).Should().BeEquivalentTo(
+            [(dcf, "0x20000010 UNSIGNED16 (0x1A00:01)"), (xdc, "0x20000010 INTEGER16 (0x1A00:01)")]);
+        files[0].Node!.IsUnchangedIn(NetworkDevice.Of(files[0].File, Mapping(CanOpenDataType.Integer16))).Should().BeFalse();
+        files[0].Node!.IsUnchangedIn(NetworkDevice.Of(files[0].File, Mapping(CanOpenDataType.Unsigned16))).Should().BeTrue();
+    }
+
+    // CiA 402: 0x60A8 is the unit of the position, here metres with the prefix milli or micro.
+    [Fact]
+    public void Variants_that_scale_an_object_differently_contradict_each_other()
+    {
+        DeviceDocument Drive(string unit)
+        {
+            DeviceDocument drive = Device(5, 0, (0x1000, null, "402", null), (0x1800, 1, "0x185", null), (0x1A00, 0, "1", null), (0x1A00, 1, "0x60640020", null), (0x6064, null, null, null), (0x60A8, null, unit, null));
+            drive.ObjectDictionary.Objects[0x6064].DataType = CanOpenDataType.Integer32;
+            return drive;
+        }
+
+        FolderNetwork.Of([Result("a/v.dcf", Drive("0xFD010000")), Result("b/v.xdc", Drive("0xFA010000"))]).Single()
+            .Unresolved!.Places.Select(p => p.Difference).Should().Equal(
+                "0x60640020 INTEGER32 × 0.001 m (0x1A00:01)", "0x60640020 INTEGER32 × 0.000001 m (0x1A00:01)");
+        FolderNetwork.Of([Result("a/v.dcf", Drive("0xFD010000")), Result("b/v.xdc", Drive("0xFD010000"))]).Should().BeEmpty();
+    }
 }

@@ -153,7 +153,7 @@ public sealed class FolderSummaryViewTests : IDisposable
         ListBox rows = Part<ListBox>(window, "FolderRows")!;
         rows.ItemCount.Should().Be(3);
         string[] texts = [.. rows.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? string.Empty)];
-        texts.Should().Contain(["broken-node.dcf", "sample-device.eds", "sub/malformed.xdd", "Unreadable", "Errors", "Clean", "XDD", "EDS", "DCF"]);
+        texts.Should().Contain(["broken-node.dcf", "sample-device.eds", "sub/malformed.xdd", "Unreadable", "Errors", "No findings", "XDD", "EDS", "DCF"]);
         Part<TextBlock>(window, "EmptyLabel")!.IsVisible.Should().BeFalse();
     }
 
@@ -284,6 +284,7 @@ public sealed class FolderSummaryViewTests : IDisposable
 
         Part<Border>(window, "NetworkPanel").IsEffectivelyVisible.Should().BeTrue();
         Text(window, "NetworkLabel").Should().Contain("Conflicts: 1");
+        Part<Button>(window, "ExportNetworkDbcButton").IsEffectivelyEnabled.Should().BeTrue();
 
         // The smallest window still shows files below the conflicts.
         (window.Width, window.Height) = (window.MinWidth, window.MinHeight);

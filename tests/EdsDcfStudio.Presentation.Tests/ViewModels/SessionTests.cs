@@ -362,4 +362,20 @@ public sealed class SessionTests : IDisposable
 
         public override void Post(SendOrPostCallback d, object? state) => _queue.Add((d, state));
     }
+
+    [Fact]
+    public async Task The_New_page_the_user_opened_meanwhile_stays()
+    {
+        var first = new Harness();
+        await first.Main.OpenFileAsync(Eds);
+        await first.Main.OpenFileAsync(Dcf);
+
+        Harness second = NextRun(first);
+        Task restore = second.Main.RestoreSessionAsync();
+        second.Main.IsCreating = true;
+        await restore;
+
+        second.Main.Documents.Should().HaveCount(2);
+        second.Main.IsCreating.Should().BeTrue();
+    }
 }

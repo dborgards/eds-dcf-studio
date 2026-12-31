@@ -74,6 +74,9 @@ if (-not (Test-Path (Join-Path $stage 'EdsDcfStudio.exe'))) {
 if (@(Get-ChildItem (Join-Path $stage 'Manual') -Filter '*.pdf').Count -ne 2) {
     throw "The publish output lacks the two PDFs of the user manual."
 }
+if (-not (Test-Path (Join-Path $stage 'Licenses/SkiaSharp.NativeAssets.Win32'))) {
+    throw "The publish output lacks the license texts of the packages."
+}
 if (Test-Path (Join-Path $stage 'Assets')) {
     throw "The publish output already has an 'Assets' folder; it would collide with the package's logos."
 }

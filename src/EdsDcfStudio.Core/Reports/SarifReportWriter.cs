@@ -83,6 +83,7 @@ public static class SarifReportWriter
 
             json.WriteStartObject("properties");
             json.WriteString("format", report.FormatName);
+            json.WriteBoolean("unsavedChanges", report.IsUnsaved);
             if (report.ProfileName is { } profile)
             {
                 json.WriteString("deviceProfile", profile);

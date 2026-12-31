@@ -612,11 +612,11 @@ public sealed partial class DocumentViewModel
         }
     }
 
-    // After a change of the structure: a move rewrites mapping values of other objects, and any
+    // After a change of the structure: a move rewrites values and data types of other objects, and any
     // change may add, remove or rename what an entry maps.
-    private void ReloadMappingEntries()
+    private void ReloadReferringEntries()
     {
-        foreach (ObjectEntryViewModel entry in _entries.Where(e => PdoMappingEntry.IsAnyMappingParameter(e.Index)))
+        foreach (ObjectEntryViewModel entry in _entries.Where(e => e.IsOutdated || PdoMappingEntry.IsAnyMappingParameter(e.Index)))
         {
             entry.Reload();
         }

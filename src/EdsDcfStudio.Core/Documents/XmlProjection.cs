@@ -21,6 +21,11 @@ internal sealed class XmlProjection : IDisposable
     public static XmlProjection Apply(DeviceDocument document, string originalText)
     {
         var projection = new XmlProjection();
+        if (document.LeavesModelAlone)
+        {
+            return projection;
+        }
+
         ObjectDictionary written = document.Format.IsConfiguration()
             ? CanOpenFile.Xdc.ReadString(originalText).ObjectDictionary
             : CanOpenFile.Xdd.ReadString(originalText).ObjectDictionary;

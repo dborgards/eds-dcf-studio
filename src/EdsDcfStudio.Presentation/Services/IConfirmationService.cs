@@ -1,14 +1,27 @@
 namespace EdsDcfStudio.Presentation.Services;
 
-/// <summary>Asks the user before something is lost. Implemented by the application layer.</summary>
+/// <summary>What the user wants with unsaved changes when a document is closed.</summary>
+public enum UnsavedAnswer
+{
+    /// <summary>The document stays open.</summary>
+    KeepOpen,
+
+    /// <summary>The changes are lost.</summary>
+    Discard,
+
+    /// <summary>Save, then close.</summary>
+    Save,
+}
+
+/// <summary>Asks the user before something is lost, or for what a command needs to know. Implemented by the application layer.</summary>
 public interface IConfirmationService
 {
     /// <summary>
-    /// Asks whether a document that was never saved may be closed.
+    /// Asks what is to become of a document with unsaved changes that is about to be closed.
     /// </summary>
     /// <param name="fileName">The document's name, for the question.</param>
-    /// <returns><see langword="true"/> to close it and lose it; <see langword="false"/> to keep it open.</returns>
-    Task<bool> ConfirmCloseUnsavedAsync(string fileName);
+    /// <param name="canSave">Whether saving is an answer; not while a text box holds something that is no valid value.</param>
+    Task<UnsavedAnswer> ConfirmCloseUnsavedAsync(string fileName, bool canSave);
 
     /// <summary>
     /// Says that a document was not saved because its file was changed outside the application, and
@@ -26,4 +39,11 @@ public interface IConfirmationService
     /// <param name="differences">What the new file does not say the way the document does; never empty.</param>
     /// <returns><see langword="true"/> to save it; <see langword="false"/> to write nothing.</returns>
     Task<bool> ConfirmConversionAsync(string fileName, string formatName, IReadOnlyList<string> differences);
+
+    /// <summary>
+    /// Asks for the node-ID an export is made with, because the document has none.
+    /// </summary>
+    /// <param name="fileName">The document's name, for the question.</param>
+    /// <returns>A node-ID from 1 to 127; <see langword="null"/> to export nothing.</returns>
+    Task<byte?> AskNodeIdAsync(string fileName);
 }

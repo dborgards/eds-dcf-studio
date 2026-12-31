@@ -46,6 +46,10 @@ The milestones kept growing after their first release. Each point is described i
 - M5: an overview of all PDOs with their use and state, the order of the pairs of an SRDO
 - M7: the website in all eight languages
 
+**Released in 1.5.0**
+
+- M7: the macOS application as a disk image, and a variant that works in the sandbox of the Mac App Store
+
 ## What is open
 
 The points without a tick, and the *Open* notes most likely to be missed, in one place. The order is
@@ -53,8 +57,7 @@ that of the milestones, not a promise.
 
 - **Waits on EdsDcfNet** ([M2](#m2--validator)): rule codes for the findings that have none, and
   profile checks for further profiles
-- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC, a note about unsaved
-  changes in the validation report
+- **Editor** ([M3](#m3--editor)): order code and revision number in XDD and XDC
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
 - **Installation** ([M7](#m7--distribution)): a signed Windows download, an installer and winget, a
@@ -281,13 +284,13 @@ other profile it says "not checked". The application reads the profile from the 
       `CompactSubObj` is expanded into single sub-objects by a command of its own, one step of the
       history; its sub-objects are then changed like any other, and a compact VAR becomes an ARRAY.
       New objects are VAR, ARRAY, RECORD, DOMAIN, DEFTYPE or DEFSTRUCT, whose members name
-      their data type. *Open:* a member of a DEFSTRUCT does not follow a DEFTYPE that moves; a compact
+      their data type. *Open:* a compact
       object with a member without data type cannot be expanded; `CompactPDO` stays as it is; moving an
       object for whose index the file has sections that EdsDcfNet keeps as text (other than plain
       object links); the comment lines of a moved section, those directly above its header included,
       are not carried to its new place.
       1000h, 1001h and 1018h cannot be moved, on purpose. *Done as well:* PDO mapping entries
-      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), entries of MPDO lists (1FA0h–1FFFh), `InvertedSRAD` and object links
+      (1600h–17FFh, 1A00h–1BFFh), SRDO mapping entries (1381h–13C0h), entries of MPDO lists (1FA0h–1FFFh), members of a DEFSTRUCT, `DataType`, `InvertedSRAD` and object links
       that name a moved object or sub-object follow in
       the same step ([ADR 0017](decisions/0017-object-lists-and-structure-changes.md)). *Open:* a
       link that the file does not write as `0x` and four upper-case digits (`8192`, `0x200a`), and
@@ -319,8 +322,8 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Guard rails: a change that would make the file invalid is shown as such before it is saved —
       findings, line numbers and the source pane follow the text a save would write, findings new
       since the last save are marked, and a change that cannot be written is announced
-      ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. *Open:* a
-      report of a modified document does not say that it has unsaved changes
+      ([ADR 0018](decisions/0018-findings-follow-unsaved-changes.md)). Save is not blocked. A
+      report of a modified document says that it has unsaved changes
 - [x] Quick fixes from the problems panel for findings with one obvious repair: `SubNumber`,
       sub-index 0, `$NODEID` not first, and entries of the object lists that are double or in the
       wrong list ([ADR 0020](decisions/0020-quick-fixes.md)). Most other rules have no single repair,
@@ -429,6 +432,10 @@ rewriting writers (`WriteToString`) are used for new files only.
       frame ([ADR 0052](decisions/0052-device-analysis.md))
 - [x] Checks: length overflow, objects mapped twice, access type against direction, dummy mapping
 - [x] Mapping table export for documentation
+- [x] The PDOs as a DBC file for bus analysers, with scaling and units
+      ([ADR 0060](decisions/0060-dbc-export.md)), also one file for all devices of a network
+      ([ADR 0061](decisions/0061-dbc-of-a-network.md)). *Open:* value ranges from the limits, and comparing
+      with an existing DBC file
 - [x] PDO simulator: read the values out of a CAN frame or a line of a trace, put values into it, find
       a frame that two versions of a file read differently, and keep frames with their values as test
       cases ([ADR 0037](decisions/0037-pdo-simulator.md)). In a pipeline they run with
@@ -507,8 +514,7 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       workflow built. Depends on the project being accepted
 - [x] macOS: Developer ID signature and notarization of the `.app`
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
-- [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), in the first
-      release after 1.4.0
+- [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), from 1.5.0 on
 - [x] macOS, Mac App Store: the application works in the App Sandbox and the release workflow builds
       the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)).
       [Published](https://apps.apple.com/app/id6853299184) with 1.5.0; later versions are submitted by hand

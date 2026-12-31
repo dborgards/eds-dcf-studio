@@ -139,6 +139,72 @@ public sealed class StructureEditingTests : IDisposable
         type.Choices.Should().Contain("0x0040 Degrees");
     }
 
+    [Fact]
+    public async Task A_member_follows_its_DEFTYPE_and_is_named_where_it_is_used()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "40", "Angle", "DEFTYPE").SubmitCommand.Execute(null);
+        AddObjectForm(harness, "60", "Sample", "DEFSTRUCT").SubmitCommand.Execute(null);
+        harness.Document.SelectedEntry!.AddSubObjectCommand.Execute(null);
+        StructureFormViewModel form = harness.Document.StructureForm!;
+        form.Name = "Position";
+        form.SelectedDataType = "0x0040 Angle";
+        form.SubmitCommand.Execute(null);
+
+        Select(harness, 0x40);
+        harness.Document.References.Select(r => r.ToString()).Should().Equal("0x0060:01, Position, DEFSTRUCT · DefaultValue, → 0x0040");
+
+        Move("41");
+        harness.Main.StatusText.Should().Be("0x0040 moved to 0x0041. References that followed: 1.");
+        harness.Document.HasLeftBehind.Should().BeFalse();
+        Select(harness, 0x60, 1).MemberTypeField.Text.Should().Be("0x0041 Angle");
+        Select(harness, 0x60, 1).DefaultValue.Should().Be("0x0041");
+
+        harness.Document.Undo();
+        Select(harness, 0x60, 1).MemberTypeField.Text.Should().Be("0x0040 Angle");
+        Select(harness, 0x60, 1).DefaultValue.Should().Be("0x0040");
+
+        harness.Document.Document.ObjectDictionary.Objects[0x60].SubObjects[1].DataType = 0x05;
+        Move("100");
+        harness.Document.LeftBehind.Select(r => r.Address).Should().Equal("0x0060:01");
+        harness.Document.Undo();
+
+        Select(harness, 0x40).RemoveCommand.Execute(null);
+        harness.Document.LeftBehind.Select(r => r.Address).Should().Equal("0x0060:01");
+
+        void Move(string index)
+        {
+            Select(harness, 0x40).MoveCommand.Execute(null);
+            harness.Document.StructureForm!.IndexText = index;
+            harness.Document.StructureForm!.SubmitCommand.Execute(null);
+        }
+    }
+
+    [Fact]
+    public async Task The_data_type_of_an_object_follows_its_DEFTYPE_and_is_named_where_it_is_used()
+    {
+        Harness harness = await OpenAsync();
+        AddObjectForm(harness, "40", "Angle", "DEFTYPE").SubmitCommand.Execute(null);
+        harness.Document.Document.ObjectDictionary.Objects[0x1017].DataType = 0x40;
+        Select(harness, 0x1018);
+
+        Select(harness, 0x40);
+        harness.Document.References.Select(r => (r.Address, r.Detail, r.Target)).Should().Equal(("0x1017", "DataType", "→ 0x0040"));
+
+        Select(harness, 0x40).MoveCommand.Execute(null);
+        harness.Document.StructureForm!.HasWarning.Should().BeFalse();
+        harness.Document.StructureForm!.IndexText = "41";
+        harness.Document.StructureForm!.SubmitCommand.Execute(null);
+        harness.Main.StatusText.Should().Be("0x0040 moved to 0x0041. References that followed: 1.");
+        Select(harness, 0x1017).DataType.Should().Be("0x0041");
+
+        harness.Document.Undo();
+        Select(harness, 0x1017).DataType.Should().Be("0x0040");
+
+        Select(harness, 0x40).RemoveCommand.Execute(null);
+        harness.Document.LeftBehind.Select(r => r.Address).Should().Equal("0x1017");
+    }
+
     // The data types of the file are for members only, also when the address names the object.
     [Fact]
     public async Task The_data_types_to_choose_from_follow_the_object_that_is_typed()

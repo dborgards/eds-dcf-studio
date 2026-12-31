@@ -567,4 +567,74 @@ public sealed class DcfMigrationTests
     [InlineData(MigrationOutcome.OutOfRange, MigrationChoice.Other, "3")]
     public void The_new_value_follows_from_the_outcome_and_the_decision(MigrationOutcome outcome, MigrationChoice? choice, string? expected)
         => new MigrationItem(outcome, At("0x2000"), At("0x2000"), "P", NewDefault: "2", Kept: "1").NewValue(choice is { } made ? new MigrationDecision(made, "3") : null).Should().Be(expected);
+
+    // A decimal calculates with 28 places; a value below that must not become another one, least of all 0.
+    [Theory]
+    [InlineData("1e-30", 10, null)]
+    [InlineData("1.23456e-26", 10, null)]
+    [InlineData("1e-20", 0.0000000001, null)]
+    [InlineData("1e-400", 10, null)]
+    [InlineData("0", 10, "0")]
+    [InlineData("0.0e5", 10, "0")]
+    [InlineData("0.001", 10, "0.01")]
+    public void A_very_small_number_is_not_calculated_to_zero(string value, double factor, string? expected)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1");
+        MigrationItem item = Single(device, new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1"), value, Rule("0x2000", factor: (decimal)factor))!;
+
+        item.Outcome.Should().Be(expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule);
+        if (expected is not null)
+        {
+            item.Kept.Should().Be(expected);
+        }
+    }
+
+    // Rounding the product before the offset is added makes another number of it.
+    [Theory]
+    [InlineData("1e-28", "0.6", "-0.0000000000000000000000000001", null)]
+    [InlineData("1e-28", "1.5", null, null)]
+    [InlineData("0.10000000000000000000000000001", null, "-0.1", null)]
+    [InlineData("1e-20", "1", "1", "1.00000000000000000001")]
+    [InlineData("1e-40", "10000000000000000000000000000", null, "0.000000000001")]
+    [InlineData("-2.5", "0.5", "1.25", "0")]
+    [InlineData("1e30", "1", null, null)]
+    public void A_rule_calculates_without_rounding_on_the_way(string value, string? factor, string? offset, string? expected)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1");
+        MigrationRule rule = Rule("0x2000", factor: Number(factor), offset: Number(offset));
+        MigrationItem item = Single(device, new MigrationDevice().Var(0x2000, CanOpenDataType.Real32, "1"), value, rule)!;
+
+        item.Outcome.Should().Be(expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule);
+        if (expected is not null)
+        {
+            item.Kept.Should().Be(expected);
+        }
+
+        static decimal? Number(string? text) => text is null ? null : decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    // The device must get what the rule says, down to the last bit of its data type.
+    [Theory]
+    [InlineData(CanOpenDataType.Real64, "1.0000000000004e-16", null)]
+    [InlineData(CanOpenDataType.Real32, "1.0000000000004e-16", "0.0000000000000001")]
+    [InlineData(CanOpenDataType.Real64, "1.0000000000004e-10", "0.00000000010000000000004")]
+    [InlineData(CanOpenDataType.Real64, "0.1000000000000000055511151231257827", "0.1000000000000000055511151231")]
+    [InlineData(CanOpenDataType.Real64, ".-1", null)]
+    [InlineData(CanOpenDataType.Real64, ".+2", null)]
+    [InlineData(CanOpenDataType.Real64, "-+1", null)]
+    [InlineData(CanOpenDataType.Real64, ".", null)]
+    [InlineData(CanOpenDataType.Real64, "-.1", "-0.1")]
+    [InlineData(CanOpenDataType.Real64, "+5.", "5")]
+    public void A_factor_of_one_changes_no_value(ushort type, string value, string? expected)
+    {
+        MigrationDevice device = new MigrationDevice().Var(0x2000, type, "1");
+        DcfMigration migration = Analyze(device, new MigrationDevice().Var(0x2000, type, "1"), [("0x2000", value)], Rule("0x2000", factor: 1));
+
+        MigrationItem item = migration.Items.Single(i => i.Source == At("0x2000"));
+        item.Outcome.Should().Be(expected is null ? MigrationOutcome.RuleFailed : MigrationOutcome.ByRule);
+        if (expected is not null)
+        {
+            migration.Create(new DeviceDocumentService(), NothingDecided).ObjectDictionary.Objects[0x2000].ParameterValue.Should().Be(expected);
+        }
+    }
 }

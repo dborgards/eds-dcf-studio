@@ -244,4 +244,63 @@ public sealed class MoveReferencesTests
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    // The library reads the links up to the first gap; the others would be lost with the move.
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task An_object_with_a_link_the_library_did_not_read_is_not_moved(string file)
+    {
+        string text = await File.ReadAllTextAsync(TestFiles.PathOf(Path.Join("roundtrip", file)), TestContext.Current.CancellationToken);
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests");
+        try
+        {
+            string path = Path.Join(directory.FullName, file);
+            async Task<bool> CanMove(string links)
+            {
+                await File.WriteAllTextAsync(path, text.Replace("[2000]\n", links + "\n[2000]\n", StringComparison.Ordinal), TestContext.Current.CancellationToken);
+                return ObjectStructure.CanMoveObject(await new DeviceDocumentService().OpenAsync(path, TestContext.Current.CancellationToken), 0x2000);
+            }
+
+            (await CanMove("[2000ObjectLinks]\nObjectLinks=2\n1=0x1017\n2=0x1018\n")).Should().BeTrue();
+            (await CanMove("[2000ObjectLinks]\nObjectLinks=2\n1=0x1017\n3=0x1018\n")).Should().BeFalse();
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    // What is said about a link without making the text has to be what the text a save writes would say.
+    [Theory]
+    [InlineData("lf.eds")]
+    [InlineData("lf.dcf")]
+    public async Task Links_changed_since_the_file_was_read_follow_too(string file)
+    {
+        string text = await File.ReadAllTextAsync(TestFiles.PathOf(Path.Join("roundtrip", file)), TestContext.Current.CancellationToken);
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("EdsDcfStudio.Tests");
+        try
+        {
+            string path = Path.Join(directory.FullName, file);
+            await File.WriteAllTextAsync(
+                path,
+                text.Replace("[2000]\n", "[1017ObjectLinks]\nObjectLinks=2\n1=0x1018\n2=0x1000\n\n[2000]\n", StringComparison.Ordinal),
+                TestContext.Current.CancellationToken);
+            var service = new DeviceDocumentService();
+            DeviceDocument document = await service.OpenAsync(path, TestContext.Current.CancellationToken);
+            CanOpenObject heartbeat = document.ObjectDictionary.Objects[0x1017];
+            ObjectLinkList.Change(document, heartbeat, [0x2000, 0x1000]).Apply();
+
+            StructureChange change = ObjectStructure.MoveObject(document, 0x2000, 0x2100);
+            change.Apply();
+
+            change.ReferencesFollowed.Should().Be(1);
+            heartbeat.ObjectLinks.Should().Equal((ushort)0x2100, (ushort)0x1000);
+            service.GetPendingText(document).Text.Should().Contain("1=0x2100").And.Contain("2=0x1000");
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
 }
