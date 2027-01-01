@@ -453,11 +453,11 @@ flowchart TB
 | Packaging, AppImage | The Linux executables once more as one file each, with icon, desktop entry and file types ([ADR 0033](../decisions/0033-linux-appimage.md)). |
 | Packaging, macOS disk image | The signed bundle once more as a `.dmg` per architecture, signed and notarized itself, with a link to the Applications folder ([ADR 0058](../decisions/0058-macos-disk-image.md)). |
 | Packaging, Windows installer | The files of the Windows archives once more as an installer per architecture, made with Inno Setup; per user, unsigned ([ADR 0066](../decisions/0066-windows-installer.md)). |
-| Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). 1.2.0 is published there; every later version is submitted separately. |
+| Packaging, Microsoft Store | An MSIX bundle for `win-x64` and `win-arm64`, built by the release workflow and submitted by hand; the Store signs it ([ADR 0013](../decisions/0013-store-package-version.md)). Published there since 1.0.0; every version is submitted separately. |
 | Installation | Archives and AppImage: none. Unpack and run; delete to remove. Disk image: drag the application to Applications. The Store installs, registers the four file types and adds the `edsdcf-studio` command. The Windows installer adds the Start menu entry and offers the four file types. Settings live in the per-user configuration directory. |
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
 | Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles, makes the disk images and has Apple notarize both. The Store bundle and the Windows installers on a Windows agent. |
-| Updates | Archives, AppImage, disk image and Windows installer: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
+| Updates | Archives, AppImage, disk image and Windows installer: manual. The Store updates its package. Chocolatey updates with `choco upgrade`. The application does not look for updates; its Help menu opens the page of the latest release ([ADR 0063](../decisions/0063-no-update-check.md)). |
 | Not yet | Code signing of the Windows and Linux downloads, the first submission to WinGet ([ADR 0065](../decisions/0065-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
