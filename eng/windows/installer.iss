@@ -169,15 +169,19 @@ begin
     if CompareText(PathOfProcess(ProcessId), ExpandConstant('{app}\EdsDcfStudio.exe')) = 0 then begin
       // A dialog has an owner (GW_OWNER) and disables it. Closing it would answer it with "Cancel", so it is
       // left to the user, and the main window is asked once it is gone.
-      if (GetWindow(Window, 4) = 0) and IsWindowEnabled(Window) then begin
-        Log('Asking the running application to close.');
-        // WM_CLOSE, as the window's own button: the application still asks about unsaved changes.
-        PostMessage(Window, $0010, 0, 0);
-        AskedToClose := True;
+      if IsWindowEnabled(Window) then begin
+        if GetWindow(Window, 4) = 0 then begin
+          Log('Asking the running application to close.');
+          // WM_CLOSE, as the window's own button: the application still asks about unsaved changes.
+          PostMessage(Window, $0010, 0, 0);
+          AskedToClose := True;
+        end;
+        // A question of the application must not stay hidden behind the installer.
+        if not WizardSilent and not InFront then begin
+          SetForegroundWindow(Window);
+          InFront := True;
+        end;
       end;
-      // A question of the application must not stay hidden behind the installer.
-      if IsWindowEnabled(Window) and not WizardSilent and not InFront then
-        InFront := SetForegroundWindow(Window);
     end;
   end;
 end;
