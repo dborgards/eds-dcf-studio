@@ -1098,7 +1098,7 @@ def use(b, chapter):
           "If your device descriptions are in git, EdsDcf Studio shows what a commit changed in the device. Set it up once:"), "</p>",
         b.code("git config --global difftool.edsdcf.cmd 'EdsDcfStudio --diff \"$LOCAL\" \"$REMOTE\"'"), "<p>",
         t("Ersetze <code>EdsDcfStudio</code> durch den vollen Pfad, wenn das Programm nicht im <code>PATH</code> liegt:", "Replace <code>EdsDcfStudio</code> with the full path if the application is not on the <code>PATH</code>:"), "</p>",
-        b.table(None, ("Microsoft Store", "<code>edsdcf-studio</code>"), (t("Windows-Installer", "Windows installer"), "<code>\"$LOCALAPPDATA/Programs/EdsDcf Studio/EdsDcfStudio.exe\"</code>"), ("macOS", "<code>\"/Applications/EdsDcf Studio.app/Contents/MacOS/EdsDcfStudio\"</code>"), widths=("26%", "74%")),
+        b.table(None, ("Microsoft Store", "<code>edsdcf-studio</code>"), (t("Windows-Installer", "Windows installer"), "<code>\"$LOCALAPPDATA/Programs/EdsDcf Studio/EdsDcfStudio.exe\"</code>"), (t("… für alle Benutzer", "… for all users"), "<code>\"$PROGRAMFILES/EdsDcf Studio/EdsDcfStudio.exe\"</code>"), ("macOS", "<code>\"/Applications/EdsDcf Studio.app/Contents/MacOS/EdsDcfStudio\"</code>"), widths=("26%", "74%")),
         f'<h2>{t("Danach vergleichst du so", "Then compare like this")}</h2>',
         b.code(t("# Arbeitskopie mit dem letzten Stand im Index\n", "# working tree against the index\n") + "git difftool -y -t edsdcf -- '*.eds' '*.dcf'\n\n" + t("# zwei Commits\n", "# two commits\n") + "git difftool -y -t edsdcf HEAD~1 HEAD -- '*.xdd' '*.xdc'"),
         b.bullets(
