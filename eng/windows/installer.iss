@@ -121,6 +121,10 @@ function EnumWindows(Callback: Longword; Parameter: Longint): BOOL;
   external 'EnumWindows@user32.dll stdcall setuponly';
 function IsWindowVisible(Window: HWND): BOOL;
   external 'IsWindowVisible@user32.dll stdcall setuponly';
+function IsWindowEnabled(Window: HWND): BOOL;
+  external 'IsWindowEnabled@user32.dll stdcall setuponly';
+function GetWindow(Window: HWND; Command: DWORD): HWND;
+  external 'GetWindow@user32.dll stdcall setuponly';
 function SetForegroundWindow(Window: HWND): BOOL;
   external 'SetForegroundWindow@user32.dll stdcall setuponly';
 function GetWindowThreadProcessId(Window: HWND; var ProcessId: DWORD): DWORD;
@@ -133,7 +137,7 @@ function CloseHandle(Handle: THandle): BOOL;
   external 'CloseHandle@kernel32.dll stdcall setuponly';
 
 var
-  AskedToClose: Boolean;
+  AskedToClose, InFront: Boolean;
 
 function PathOfProcess(ProcessId: DWORD): String;
 var
@@ -163,12 +167,17 @@ begin
   if IsWindowVisible(Window) then begin
     GetWindowThreadProcessId(Window, ProcessId);
     if CompareText(PathOfProcess(ProcessId), ExpandConstant('{app}\EdsDcfStudio.exe')) = 0 then begin
-      Log('Asking the running application to close.');
-      // WM_CLOSE, as the window's own button: the application still asks about unsaved changes.
-      PostMessage(Window, $0010, 0, 0);
-      AskedToClose := True;
-      // That question must not stay hidden behind the installer.
-      if not WizardSilent then SetForegroundWindow(Window);
+      // A dialog has an owner (GW_OWNER) and disables it. Closing it would answer it with "Cancel", so it is
+      // left to the user, and the main window is asked once it is gone.
+      if (GetWindow(Window, 4) = 0) and IsWindowEnabled(Window) then begin
+        Log('Asking the running application to close.');
+        // WM_CLOSE, as the window's own button: the application still asks about unsaved changes.
+        PostMessage(Window, $0010, 0, 0);
+        AskedToClose := True;
+      end;
+      // A question of the application must not stay hidden behind the installer.
+      if IsWindowEnabled(Window) and not WizardSilent and not InFront then
+        InFront := SetForegroundWindow(Window);
     end;
   end;
 end;
@@ -186,6 +195,7 @@ begin
   Callback := CreateCallback(@CloseWindowOfApplication);
   while IsApplicationInUse and (WizardSilent or (MsgBox(Message, mbError, MB_OKCANCEL) = IDOK)) do begin
     AskedToClose := False;
+    InFront := False;
     for Attempt := 1 to 60 do
       if IsApplicationInUse then begin
         // An application that is just starting has no window yet. Once asked, it is left to the user's answer.
