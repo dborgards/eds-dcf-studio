@@ -394,7 +394,8 @@ Submit after the release workflow has succeeded, with the bundle of that run.
 
 ## WinGet and Chocolatey
 
-*Not submitted yet.* The Chocolatey package installs the zip archive of the GitHub release
+*Chocolatey has [the package](https://community.chocolatey.org/packages/edsdcf-studio) since 1.5.0; WinGet is
+not submitted yet.* The Chocolatey package installs the zip archive of the GitHub release
 ([ADR 0065](decisions/0065-winget-and-chocolatey.md)), WinGet the
 [installer](#windows-installer), so from 1.6.0 on. The templates are in `eng/winget` and
 `eng/chocolatey`; `eng/package-managers.mjs` fills in version, date and checksums.
@@ -421,9 +422,9 @@ its secret `CHOCOLATEY_API_KEY`. Then, for each release:
    x64 and arm64. A published version cannot be taken back, only hidden.
 2. Automatic checks install the package and scan it, then a moderator looks at it. Answer remarks on the
    package's page; a corrected package may keep its version until it is approved.
-3. Then `choco install edsdcf-studio` works for everybody.
+3. Then `choco install edsdcf-studio` installs that version for everybody.
 
-Name the two commands in the README and on the website only once they work.
+Name the WinGet command in the README and on the website only once it works.
 
 ## Mac App Store
 

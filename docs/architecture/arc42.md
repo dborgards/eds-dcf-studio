@@ -458,7 +458,7 @@ flowchart TB
 | Prerequisites | None beyond the operating system. The .NET runtime is inside the executable. |
 | Build | All six archives and both AppImages on Linux agents — a self-contained publish needs only the target's runtime pack. A macOS agent signs the macOS bundles, makes the disk images and has Apple notarize both. The Store bundle and the Windows installers on a Windows agent. |
 | Updates | Archives, AppImage, disk image and Windows installer: manual. The Store updates its package. An opt-in update *notification* is planned with [M7](../ROADMAP.md#m7--distribution). |
-| Not yet | Code signing of the Windows and Linux downloads, the first submission to WinGet and Chocolatey ([ADR 0065](../decisions/0065-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
+| Not yet | Code signing of the Windows and Linux downloads, the first submission to WinGet ([ADR 0065](../decisions/0065-winget-and-chocolatey.md)) — [M7](../ROADMAP.md#m7--distribution). |
 
 The release process is described in [release-process.md](../release-process.md).
 

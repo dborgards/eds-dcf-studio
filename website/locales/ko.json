@@ -130,6 +130,7 @@
   "updates": "1.4.0의 새로운 기능: 이름이 표시된 보기, 오브젝트와 기능 통합 검색, 네트워크 전체의 CAN-ID, 읽기 전용 열기, 다른 형식으로 저장. 1.1.0은 다른 프로그램이 열린 파일에 적용한 변경 사항을 덮어쓰므로 업데이트하세요.",
   "github": "{github}에서 Windows, macOS, Linux용 독립 실행 패키지를 각각 x64와 arm64로 제공합니다. macOS 앱은 디스크 이미지(.dmg)로도 제공하며 서명과 Apple 공증을 마쳤습니다. Windows 압축 파일에는 코드 서명이 없어 처음 실행할 때 경고가 표시됩니다.",
   "linux": "Linux용 x64 및 arm64 AppImage는 압축을 풀 필요가 없습니다. {chmod} 명령으로 한 번만 실행 권한을 부여하세요.",
+  "chocolateyText": "Windows에서는 {chocolatey}로도 설치할 수 있습니다. 관리자 권한 터미널에서 {chocoInstall}를 실행하세요. {chocoUpgrade}로 새 버전으로 업데이트할 수 있습니다. 새 버전은 Chocolatey 심사를 거쳐 GitHub보다 늦게 제공됩니다.",
   "store": "Windows에서는 {store}(스토어 ID {id})를 통해 설치할 수도 있습니다. 스토어는 업데이트를 설치하고 네 가지 파일 형식을 등록하며 {command} 명령을 추가합니다. 새 버전은 Microsoft 심사를 거쳐 GitHub보다 늦게 제공됩니다.",
   "buildText": "main 브랜치에는 다음 릴리스의 변경 사항이 포함되어 있습니다. {git} 및 {sdk}를 설치한 뒤 아래 명령을 실행하세요.",
   "sample": "테스트 파일 중 {sample} 파일을 열어 보세요.",

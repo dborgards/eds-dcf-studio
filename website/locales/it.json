@@ -130,6 +130,7 @@
   "updates": "Novità della versione 1.4.0: viste con nome, un’unica ricerca per oggetti e funzioni, i CAN-ID di un’intera rete, apertura in sola lettura e salvataggio nell’altro formato. Aggiorna la versione 1.1.0, perché sovrascrive le modifiche di altri programmi ai file aperti.",
   "github": "Su {github} trovi archivi autonomi per Windows, macOS e Linux, sia x64 sia arm64. L’app macOS è disponibile anche come immagine disco (.dmg). È firmata e autenticata da Apple. Gli archivi Windows sono privi di firma e al primo avvio compare un avviso.",
   "linux": "Per Linux è disponibile anche un’AppImage per x64 e arm64 che si avvia senza estrazione. Rendila eseguibile una sola volta con {chmod}.",
+  "chocolateyText": "Su Windows è possibile installarlo anche con {chocolatey}: eseguire {chocoInstall} in un terminale con diritti di amministratore. {chocoUpgrade} installa una versione successiva. Le versioni arrivano dopo la verifica di Chocolatey, più tardi rispetto a GitHub.",
   "store": "Su Windows, {store} (ID {id}) installa gli aggiornamenti, registra i quattro tipi di file e aggiunge il comando {command}. Le versioni arrivano dopo la verifica di Microsoft, più tardi rispetto a GitHub.",
   "buildText": "Il ramo main contiene le modifiche della prossima versione. Installa {git} e {sdk}, poi esegui questi comandi.",
   "sample": "Prova ad aprire {sample} tra i file di test.",
