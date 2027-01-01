@@ -121,6 +121,8 @@ function EnumWindows(Callback: Longword; Parameter: Longint): BOOL;
   external 'EnumWindows@user32.dll stdcall setuponly';
 function IsWindowVisible(Window: HWND): BOOL;
   external 'IsWindowVisible@user32.dll stdcall setuponly';
+function SetForegroundWindow(Window: HWND): BOOL;
+  external 'SetForegroundWindow@user32.dll stdcall setuponly';
 function GetWindowThreadProcessId(Window: HWND; var ProcessId: DWORD): DWORD;
   external 'GetWindowThreadProcessId@user32.dll stdcall setuponly';
 function OpenProcess(Access: DWORD; Inherit: BOOL; ProcessId: DWORD): THandle;
@@ -129,6 +131,9 @@ function QueryFullProcessImageName(Process: THandle; Flags: DWORD; Name: String;
   external 'QueryFullProcessImageNameW@kernel32.dll stdcall setuponly';
 function CloseHandle(Handle: THandle): BOOL;
   external 'CloseHandle@kernel32.dll stdcall setuponly';
+
+var
+  AskedToClose: Boolean;
 
 function PathOfProcess(ProcessId: DWORD): String;
 var
@@ -161,6 +166,9 @@ begin
       Log('Asking the running application to close.');
       // WM_CLOSE, as the window's own button: the application still asks about unsaved changes.
       PostMessage(Window, $0010, 0, 0);
+      AskedToClose := True;
+      // That question must not stay hidden behind the installer.
+      if not WizardSilent then SetForegroundWindow(Window);
     end;
   end;
 end;
@@ -169,15 +177,22 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Message: String;
+  Callback: Longword;
   Attempt: Integer;
 begin
   Result := '';
   if not IsApplicationInUse then Exit;
   Message := FmtMessage(SetupMessage(msgSetupAppRunningError), ['EdsDcf Studio']);
-  if WizardSilent or (MsgBox(Message, mbError, MB_OKCANCEL) = IDOK) then begin
-    EnumWindows(CreateCallback(@CloseWindowOfApplication), 0);
+  Callback := CreateCallback(@CloseWindowOfApplication);
+  while IsApplicationInUse and (WizardSilent or (MsgBox(Message, mbError, MB_OKCANCEL) = IDOK)) do begin
+    AskedToClose := False;
     for Attempt := 1 to 60 do
-      if IsApplicationInUse then Sleep(500);
+      if IsApplicationInUse then begin
+        // An application that is just starting has no window yet. Once asked, it is left to the user's answer.
+        if not AskedToClose then EnumWindows(Callback, 0);
+        Sleep(500);
+      end;
+    if WizardSilent then Break;
   end;
   if IsApplicationInUse then Result := Message;
 end;

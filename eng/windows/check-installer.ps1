@@ -86,6 +86,11 @@ Write-Host "Window '$($window.MainWindowTitle)' of $($window.Path)"
 Invoke-Setup $setup $silent
 Assert ($window.WaitForExit(5000)) 'The update left the old application running.'
 Assert-Installed
+# An update while the application is still starting and has no window yet.
+$starting = Start-Process $application -PassThru
+Invoke-Setup $setup $silent
+Assert ($starting.WaitForExit(5000)) 'The update left the starting application running.'
+Assert-Installed
 # As Windows starts it for a double-clicked file.
 $sample = (Resolve-Path (Join-Path $PSScriptRoot '../../tests/EdsDcfStudio.Core.Tests/TestData/sample-node.dcf')).Path
 Start-Process $application "`"$sample`""
