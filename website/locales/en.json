@@ -130,6 +130,7 @@
   "updates": "New in 1.4.0: named views, one search for objects and functions, the CAN-IDs of a whole network, files opened for review only, and saving in the counterpart format. If you still edit files with 1.1.0, please update: it overwrites changes that another program made to an open file.",
   "github": "Get it from {github}: self-contained archives for Windows, macOS and Linux, each for x64 and arm64. The macOS app also comes as a disk image (.dmg). It is signed and notarized by Apple. The Windows archives are not code-signed, so Windows warns at the first start.",
   "linux": "For Linux there is also an AppImage for x64 and arm64: one file that starts without unpacking. Make it executable once with {chmod}.",
+  "chocolateyText": "On Windows you can also install it with {chocolatey}: run {chocoInstall} in a terminal with administrator rights. {chocoUpgrade} brings a later version. A new version arrives there after Chocolatey's review, so later than on GitHub.",
   "store": "For Windows there is also the {store} listing (Store ID {id}). The Store installs updates, registers the four file types and adds the {command} command. A new version arrives there after Microsoft's review, so later than on GitHub.",
   "buildText": "The main branch holds what comes with the next release. Install {git} and the {sdk}, then run these commands.",
   "sample": "Try opening {sample} from the test files.",

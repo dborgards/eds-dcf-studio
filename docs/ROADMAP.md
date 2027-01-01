@@ -59,7 +59,7 @@ that of the milestones, not a promise.
   profile checks for further profiles
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
-- **Installation** ([M7](#m7--distribution)): the first submissions to Chocolatey and WinGet, a
+- **Installation** ([M7](#m7--distribution)): the first submission to WinGet, a
   signature for Windows. Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
   Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
@@ -507,8 +507,9 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       ([release process](release-process.md#microsoft-store)); 1.0.0 was submitted on 2026-12-21 with a
       listing in all eight languages and is published, and 1.2.0 followed on 2026-12-23. Later versions
       are submitted by hand
-- [ ] Windows, Chocolatey: a package that installs the released archive, made and tried by a workflow
-      ([ADR 0065](decisions/0065-winget-and-chocolatey.md)). *Open:* the first submission
+- [x] Windows, Chocolatey: a package that installs the released archive, made and tried by a workflow
+      ([ADR 0065](decisions/0065-winget-and-chocolatey.md)). 1.5.0 was approved on 2026-12-31; later versions
+      are published by that workflow when asked to
 - [x] Windows, installer: with a Start menu entry and the file types, for x64 and arm64
       ([ADR 0066](decisions/0066-windows-installer.md)), from 1.6.0 on
 - [ ] Windows, WinGet: the manifests describe the installer and are tried by CI. *Open:* the first submission,

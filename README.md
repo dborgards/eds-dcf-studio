@@ -219,6 +219,10 @@ does not talk to a CAN bus. See
   machine), or with `winget install --id 9P1F1LP0388K --source msstore`. The Store installs updates,
   registers the four file types and adds the `edsdcf-studio` command. A new version arrives there after
   Microsoft's review, so later than on the releases page.
+- **Windows, Chocolatey** — `choco install edsdcf-studio` in a terminal with administrator rights, later
+  `choco upgrade edsdcf-studio` ([package](https://community.chocolatey.org/packages/edsdcf-studio)). It
+  installs the archive of the releases page and adds a Start menu entry. A new version arrives there after
+  Chocolatey's review.
 - **Linux** — an AppImage for x64 and arm64 on the
   [releases page](https://github.com/dborgards/eds-dcf-studio/releases): one file, nothing to unpack.
   Make it executable once (`chmod +x`) and start it ([details](docs/release-process.md#appimage)).

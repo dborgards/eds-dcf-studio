@@ -130,6 +130,7 @@
   "updates": "Nouveautés de la version 1.4.0 : vues nommées, recherche unique d’objets et de fonctions, CAN-ID de tout un réseau, ouverture en lecture seule et enregistrement dans l’autre format. Mettez à jour la version 1.1.0, car elle écrase les modifications apportées par un autre programme à un fichier ouvert.",
   "github": "Sur {github}, téléchargez les archives autonomes pour Windows, macOS et Linux en x64 et arm64. L’application macOS existe aussi sous forme d’image disque (.dmg). Elle est signée et notariée par Apple. Les archives Windows ne sont pas signées, ce qui déclenche un avertissement au premier lancement.",
   "linux": "Sous Linux, une AppImage x64 ou arm64 se lance sans décompression. Rendez-la exécutable une fois avec {chmod}.",
+  "chocolateyText": "Sous Windows, l'installation est aussi possible avec {chocolatey} : exécutez {chocoInstall} dans un terminal avec les droits d'administrateur. {chocoUpgrade} installe une version plus récente. Les versions y arrivent après examen par Chocolatey, plus tard que sur GitHub.",
   "store": "Sous Windows, le {store} (ID {id}) installe les mises à jour, associe les quatre types de fichiers et ajoute la commande {command}. Les versions y arrivent après examen par Microsoft, plus tard que sur GitHub.",
   "buildText": "La branche main contient les changements de la prochaine version. Installez {git} et le {sdk}, puis exécutez ces commandes.",
   "sample": "Essayez d’ouvrir le fichier de test {sample}.",
