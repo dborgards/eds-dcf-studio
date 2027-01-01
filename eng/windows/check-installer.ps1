@@ -91,6 +91,18 @@ $sample = (Resolve-Path (Join-Path $PSScriptRoot '../../tests/EdsDcfStudio.Core.
 Start-Process $application "`"$sample`""
 $window = Wait-Window
 Write-Host "Window '$($window.MainWindowTitle)' with a file"
+# An application that does not close keeps its version. Here the file is held open, and no window answers.
+$window | Stop-Process -Force
+Assert ($window.WaitForExit(10000)) 'The application did not end.'
+$held = [IO.File]::Open($application, 'Open', 'Read', 'Read')
+$refused = Start-Process $setup $silent -PassThru
+$ended = $refused.WaitForExit(90000)
+$held.Dispose()
+Assert $ended 'The installer did not end although the application stayed open.'
+Assert ($refused.ExitCode -ne 0) 'The installer did not notice that the application stayed open.'
+Assert-Installed
+Start-Process $application
+$window = Wait-Window
 # While the application runs, a silent uninstallation refuses instead of leaving half of it.
 $uninstaller = Join-Path $folder 'unins000.exe'
 $refused = Start-Process $uninstaller $silent -PassThru
@@ -98,7 +110,7 @@ Assert ($refused.WaitForExit(60000)) 'The uninstaller did not end within a minut
 Assert ($refused.ExitCode -ne 0) 'The uninstaller did not notice the running application.'
 Assert-Installed
 $window | Stop-Process -Force
-$window.WaitForExit()
+Assert ($window.WaitForExit(10000)) 'The application did not end.'
 Invoke-Setup $uninstaller ($silent + "/LOG=`"$log`"")
 Assert-Removed
 Write-Host '::endgroup::'
