@@ -24,6 +24,12 @@ second folder. WinGet can install the archive, but then the application is found
 5. **It is not signed.** That comes with the signature for all Windows downloads.
 6. **The WinGet manifests describe the installer.** Its `AppId` is their product code and never changes.
 7. **CI and the release workflow install, start, update and remove it** on both architectures, also with WinGet.
+8. **An update closes the running application itself, not with the Windows Restart Manager**, which Inno Setup
+   uses by default. The installer posts the same message as the window's close button, so the application
+   still asks about unsaved changes, and installs nothing while it stays open. With the Restart Manager the
+   whole agent stopped responding now and then during an update; updating in a loop, 16 of 18 machines did,
+   and none of 6 that closed the window the normal way (January 2027, x64 and arm64). Why Windows does that
+   is not known, nor whether it happens outside GitHub's agents.
 
 ## Alternatives considered
 

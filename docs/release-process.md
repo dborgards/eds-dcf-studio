@@ -199,8 +199,9 @@ for the current user, or for all users when that is chosen in its first dialog. 
 installs, starts, updates and removes it, by itself and with WinGet; CI and the release workflow run it on x64
 and arm64.
 
-While the application runs, an update asks it to close and the uninstaller asks the user to; a silent
-uninstallation then ends with an error and leaves everything as it was.
+While the application runs, an update asks it to close and the uninstaller asks the user to. If it stays open,
+a silent update or uninstallation ends with an error and leaves everything as it was. Keep
+`CloseApplications=no` in `eng/windows/installer.iss`: the Restart Manager stopped whole machines (ADR 0066).
 
 Never change the `AppId` in `eng/windows/installer.iss`: an update would no longer find the installed version.
 

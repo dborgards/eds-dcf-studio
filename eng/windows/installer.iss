@@ -30,8 +30,9 @@ MinVersion=10.0.19041
 ArchitecturesAllowed={#Architecture}
 ArchitecturesInstallIn64BitMode={#Architecture}
 ChangesAssociations=yes
-; Asks a running application to close; it can refuse while there are unsaved changes.
-CloseApplications=yes
+; Not with the Restart Manager: closing the application with it stopped the whole machine on GitHub's Windows
+; agents (ADR 0066). PrepareToInstall below asks the application to close instead.
+CloseApplications=no
 SetupIconFile=..\..\src\EdsDcfStudio.App\Assets\EdsDcfStudio.ico
 WizardStyle=modern dynamic
 Compression=lzma2/max
@@ -116,8 +117,101 @@ begin
     end;
 end;
 
-// Inno Setup closes the application for an update, but not for an uninstallation: the executable would
-// stay behind without a word.
+function EnumWindows(Callback: Longword; Parameter: Longint): BOOL;
+  external 'EnumWindows@user32.dll stdcall setuponly';
+function IsWindowVisible(Window: HWND): BOOL;
+  external 'IsWindowVisible@user32.dll stdcall setuponly';
+function IsWindowEnabled(Window: HWND): BOOL;
+  external 'IsWindowEnabled@user32.dll stdcall setuponly';
+function GetWindow(Window: HWND; Command: DWORD): HWND;
+  external 'GetWindow@user32.dll stdcall setuponly';
+function SetForegroundWindow(Window: HWND): BOOL;
+  external 'SetForegroundWindow@user32.dll stdcall setuponly';
+function GetWindowThreadProcessId(Window: HWND; var ProcessId: DWORD): DWORD;
+  external 'GetWindowThreadProcessId@user32.dll stdcall setuponly';
+function OpenProcess(Access: DWORD; Inherit: BOOL; ProcessId: DWORD): THandle;
+  external 'OpenProcess@kernel32.dll stdcall setuponly';
+function QueryFullProcessImageName(Process: THandle; Flags: DWORD; Name: String; var Size: DWORD): BOOL;
+  external 'QueryFullProcessImageNameW@kernel32.dll stdcall setuponly';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall setuponly';
+
+var
+  AskedToClose, InFront: Boolean;
+
+function PathOfProcess(ProcessId: DWORD): String;
+var
+  Process: THandle;
+  Size: DWORD;
+begin
+  Result := '';
+  // PROCESS_QUERY_LIMITED_INFORMATION
+  Process := OpenProcess($1000, False, ProcessId);
+  if Process <> 0 then begin
+    Size := 1024;
+    SetLength(Result, Size);
+    if QueryFullProcessImageName(Process, 0, Result, Size) then
+      SetLength(Result, Size)
+    else
+      Result := '';
+    CloseHandle(Process);
+  end;
+end;
+
+// Only the application that is being updated: the Store version or an unpacked archive may run beside it.
+function CloseWindowOfApplication(Window: HWND; Parameter: Longint): BOOL;
+var
+  ProcessId: DWORD;
+begin
+  Result := True;
+  if IsWindowVisible(Window) then begin
+    GetWindowThreadProcessId(Window, ProcessId);
+    if CompareText(PathOfProcess(ProcessId), ExpandConstant('{app}\EdsDcfStudio.exe')) = 0 then begin
+      // A dialog has an owner (GW_OWNER) and disables it. Closing it would answer it with "Cancel", so it is
+      // left to the user, and the main window is asked once it is gone.
+      if IsWindowEnabled(Window) then begin
+        if GetWindow(Window, 4) = 0 then begin
+          Log('Asking the running application to close.');
+          // WM_CLOSE, as the window's own button: the application still asks about unsaved changes.
+          PostMessage(Window, $0010, 0, 0);
+          AskedToClose := True;
+        end;
+        // A question of the application must not stay hidden behind the installer.
+        if not WizardSilent and not InFront then begin
+          SetForegroundWindow(Window);
+          InFront := True;
+        end;
+      end;
+    end;
+  end;
+end;
+
+// Before an update the running application is asked to close. When it stays open, nothing is installed.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Message: String;
+  Callback: Longword;
+  Attempt: Integer;
+begin
+  Result := '';
+  if not IsApplicationInUse then Exit;
+  Message := FmtMessage(SetupMessage(msgSetupAppRunningError), ['EdsDcf Studio']);
+  Callback := CreateCallback(@CloseWindowOfApplication);
+  while IsApplicationInUse and (WizardSilent or (MsgBox(Message, mbError, MB_OKCANCEL) = IDOK)) do begin
+    AskedToClose := False;
+    InFront := False;
+    for Attempt := 1 to 60 do
+      if IsApplicationInUse then begin
+        // An application that is just starting has no window yet. Once asked, it is left to the user's answer.
+        if not AskedToClose then EnumWindows(Callback, 0);
+        Sleep(500);
+      end;
+    if WizardSilent then Break;
+  end;
+  if IsApplicationInUse then Result := Message;
+end;
+
+// An uninstallation does not close the application: the executable would stay behind without a word.
 function InitializeUninstall: Boolean;
 var
   Attempt: Integer;
