@@ -19,7 +19,7 @@ this page". From it on, a change that makes a user act after updating raises the
 | [M4 Compare](#m4--compare) | 1.1.0 | see what differs between two files, and what it means for the machines that use the device | **done** |
 | [M5 PDO mapping](#m5--pdo-mapping) | 1.1.0 | build and check PDO and SRDO mappings visually | **done** but for the open points listed there |
 | [M6 Create](#m6--create) | 1.1.0 | build a complete new device, guided, from a profile or an existing device | **built** but for the open points listed there |
-| [M7 Distribution](#m7--distribution) | in parts since 1.0.0 | install it like any other application and rely on it | **in progress**: 1.2.0 published in the Microsoft Store; accessibility, speed with large files, macOS signature and AppImage released in 1.2.0 |
+| [M7 Distribution](#m7--distribution) | in parts since 1.0.0 | install it like any other application and rely on it | **in progress**: the Microsoft Store, Chocolatey, the signed macOS disk image and the AppImage are there, and so are the manual and the documentation site; open are WinGet, the Mac App Store and a signature for Windows |
 
 The milestones kept growing after their first release. Each point is described in its milestone below.
 
@@ -50,6 +50,19 @@ The milestones kept growing after their first release. Each point is described i
 
 - M7: the macOS application as a disk image, and a variant that works in the sandbox of the Mac App Store
 
+**Built after 1.5.0, part of the next release**
+
+- M1: closing a changed document offers to save it, and a changed example is saved to a place of its own
+- M2: conflicts between the devices of a folder counted in its totals, a DCF and an XDC of one device that
+  contradict each other, reports that say when they describe unsaved changes
+- M3: order code and revision number of an XDD or XDC; members and data types that follow a moved DEFTYPE
+- M5: the PDOs of a device or a whole network as a DBC file with value ranges, a comparison with a DBC file
+  that is there already, and the SRDO signatures of a file without a node-ID
+- M7: a Windows installer, faster validation and editing of large files, and the way to the latest release in the
+  Help menu
+
+Independent of a release, the documentation site and the Chocolatey package are online.
+
 ## What is open
 
 The points without a tick, and the *Open* notes most likely to be missed, in one place. The order is
@@ -59,10 +72,10 @@ that of the milestones, not a promise.
   profile checks for further profiles
 - **C# through CanKit.Pro** ([candidate](#use-in-net-with-cankitpro--candidate-any-time-after-m3)):
   the project snippet and the preview of the generated code
-- **Installation** ([M7](#m7--distribution)): the first submission to WinGet, a
-  signature for Windows. Flatpak is not planned for now
+- **Installation** ([M7](#m7--distribution)): the first submission to WinGet, Apple's review
+  for the Mac App Store, a signature for Windows. Flatpak is not planned for now
 - **For everybody** ([M7](#m7--distribution)): translations reviewed by native speakers, a test with
-  Narrator and NVDA, the inspector folding away under a large zoom, a documentation site
+  Narrator and NVDA, the inspector folding away under a large zoom
 
 What is deliberately *not* on this list is in
 [COMPARISON.md](COMPARISON.md#what-edsdcf-studio-is-not).
@@ -226,7 +239,7 @@ other profile it says "not checked". The application reads the profile from the 
 - [x] Save and Save As; unsaved-changes indicator; never overwrite without a backup — Core
       writes through a temporary file and keeps the previous content as `<name>.bak`
       (`SaveAsync`). *Done:* Save for an opened EDS or DCF (Ctrl/⌘ S, button, palette), the mark on
-      the tab and in the window title, and the question before a changed or new document is closed,
+      the tab and in the window title, and the question before a changed or new document is closed, which offers to save it,
       also when the window closes; Save As (Ctrl+Shift+S / ⇧⌘S, menu, palette) for a new document
       and for an opened file, lossless and leaving the original untouched. A name of the
       counterpart format saves a conversion, after a question that lists what it loses
@@ -448,7 +461,8 @@ rewriting writers (`WriteToString`) are used for new files only.
       ([ADR 0040](decisions/0040-srdo-view.md)). A check of the file, no safety assessment
 - [x] Edit SRDOs: pairs are mapped, moved and removed as a whole, a signature that was right is calculated anew
       with every change, and the references of an SRDO follow a moved object and a migration
-      ([ADR 0041](decisions/0041-editing-srdos.md)). *Open:* the
+      ([ADR 0041](decisions/0041-editing-srdos.md)). For a file without a node-ID the view says for which
+      node-ID the stored signature is right, and previews one. *Open:* the
       calculation is confirmed by a published example, not by a device
 
 ## M6 — Create
@@ -505,8 +519,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       "EdsDcf Studio" is reserved in Partner Center. **What exists:** CI and the release workflow
       build the package for x64 and arm64 and bundle it for upload
       ([release process](release-process.md#microsoft-store)); 1.0.0 was submitted on 2026-12-21 with a
-      listing in all eight languages and is published, and 1.2.0 followed on 2026-12-23. Later versions
-      are submitted by hand
+      listing in all eight languages and is published. Later versions are submitted by hand, after
+      their release and not every one of them
 - [x] Windows, Chocolatey: a package that installs the released archive, made and tried by a workflow
       ([ADR 0065](decisions/0065-winget-and-chocolatey.md)). 1.5.0 was approved on 2026-12-31; later versions
       are published by that workflow when asked to
@@ -520,8 +534,8 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
       ([ADR 0032](decisions/0032-macos-signature.md)), from 1.2.0 on
 - [x] macOS: the `.app` in a `.dmg` ([ADR 0058](decisions/0058-macos-disk-image.md)), from 1.5.0 on
 - [ ] macOS, Mac App Store: the application works in the App Sandbox and the release workflow builds
-      the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)). *Open:* the entry in
-      App Store Connect and the first submission
+      the package for Apple silicon ([ADR 0059](decisions/0059-mac-app-store.md)). The entry in
+      App Store Connect is complete and 1.5.0 is submitted. *Open:* Apple's review and the publication
 - [x] Linux: AppImage for x64 and arm64 ([ADR 0033](decisions/0033-linux-appimage.md)). Provenance is
       covered: every released file has a build attestation (`gh attestation verify`), so no separate
       signature is planned
@@ -543,7 +557,9 @@ CanKit.Pro: a generator package that can be loaded and run as a library.
 - [x] User manual as PDF in English and German, part of every package
       ([ADR 0029](decisions/0029-manual-as-pdf-in-every-package.md))
 - [x] Website in all eight languages ([ADR 0050](decisions/0050-website-languages.md))
-- [ ] User documentation site
+- [x] User documentation site, [studio.eds-dcf.net/docs](https://studio.eds-dcf.net/docs/): a page per chapter of
+      the manual in English and German, made from the same text, with a search
+      ([ADR 0062](decisions/0062-documentation-website.md))
 - [x] Performance budget met: a 5 000-object file opens in under a second and scrolls smoothly
       (measured on a four-core cloud machine; [ADR 0031](decisions/0031-the-tree-creates-only-the-rows-in-sight.md))
 - [x] Local crash report: an unexpected error leaves a report on the user's computer that they can

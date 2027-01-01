@@ -428,7 +428,7 @@ Name the WinGet command in the README and on the website only once it works.
 
 ## Mac App Store
 
-*Prepared, not submitted yet.*
+*Submitted with 1.5.0, waiting for Apple's review.*
 
 The package holds the same application as the archive for Apple silicon, in Apple's sandbox. What is
 different in it, and why, is in [ADR 0059](decisions/0059-mac-app-store.md). The job
